@@ -77,7 +77,7 @@ body.ck{overflow:hidden}#cook{position:fixed;inset:0 0 var(--tb,0px);z-index:2;b
 #spd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--link)}#spd summary::before{content:"+";font-size:22px;width:1em}#spd[open] summary::before{content:"−"}
 .sr{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0}.sr>span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr img{width:72px;height:54px;object-fit:cover;border-radius:8px;flex:none}.sr .file,.sr button{flex:none;padding:6px 12px;font-size:15px}
 #s-todo h3{font-size:21px;margin:22px 0 0;color:var(--link)}#shop li select{width:auto;flex:none;padding:6px 8px;font-size:15px}
-.kc{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}.kc summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}.kc summary span{font-weight:400;color:var(--link);font-size:15px}.kc[open] summary span{display:none}.kc div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:15px}.kc div b{font-weight:400;flex:none}.kc p{margin-top:8px}.two label.f{align-content:start}
+.kc{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}#got .kc{border-top:0;margin-top:6px}.kc summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}.kc summary span{font-weight:400;color:var(--link);font-size:15px}.kc[open] summary span{display:none}.kc div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:15px}.kc div b{font-weight:400;flex:none}.kc p{margin-top:8px}.two label.f{align-content:start}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.chips button{border-radius:99px;padding:6px 15px}#fr{max-width:860px}#fr h3{margin:28px 0 4px}#fr form{display:flex;gap:10px;max-width:none}#fr form button{flex:none}
 .can{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}.can>div{flex:1}.can a{font:400 22px/1.3 var(--d);color:inherit;text-decoration:none;display:block}.can button{flex:none;padding:8px 12px;font-size:15px}.ck1{display:flex;gap:10px;align-items:center;margin-top:16px;cursor:pointer}.ck1 input{width:22px;height:22px;min-height:0;accent-color:#c8321f}
 #log{max-width:640px}#log label.f{display:grid;gap:6px;font-weight:600;margin-top:18px}#stars{display:flex;gap:4px;margin-top:18px}#stars button{border:0;background:none;padding:0;width:54px;min-height:54px;font-size:42px;line-height:1;color:var(--line)}#stars button[aria-pressed=true]{color:#e8a400;background:none}
@@ -127,9 +127,10 @@ body.ck #toast{inset:92px 16px auto}
  <section id="fr" hidden>
   <form id="frf"><input id="fr-in" maxlength="100" placeholder="家里有什么，比如 鸡蛋 番茄" aria-label="家里有的食材" autocomplete="off" enterkeyhint="done"><button class="go">加入</button></form>
   <h3>家里有</h3><p class="soft" id="fr-none">还没有选。在上面写，或点下面的食材。</p><div class="chips" id="fr-have"></div>
-  <div id="fr-sug"><h3>点一下加进来</h3><p class="soft">来自你的食谱，常用的排前面。</p><div class="chips" id="fr-all"></div></div>
+  <div id="fr-sug"><h3>点一下加进来</h3><p class="soft">你的食谱里常用的排前面。</p><div class="chips" id="fr-all"></div></div>
   <label class="ck1"><input type="checkbox" id="fr-st">盐、油、糖、酱油这类常用调料当作都有</label>
   <div id="fr-res"></div>
+  <div id="fr-book"></div>
  </section>
  <section id="log" hidden>
   <p class="soft" id="l-day"></p><h2 id="l-name"></h2>
@@ -263,7 +264,7 @@ function put(L,text,from){const m=Q.exec(text),plain=!/[\d一二两三四五六�
  const o=Q.exec(L[i].text),x={...L[i],from:[...new Set([...L[i].from,...(from?[from]:[])])]};if(m&&o)x.text=o[1]+ +(num(o[2])+num(m[2])).toFixed(2)+o[3];return L.map((y,j)=>j===i?x:y)}
 let line=Promise.resolve();const edit2=f=>line=line.then(()=>write(()=>local.setShop(...f(local.shop,local.plan)))),edit=f=>edit2((s,p)=>[f(s),p]),editPlan=f=>edit2((s,p)=>[s,{...p,items:f(p.items)}]);
 // 分类：看名称里最靠后的词，“番茄酱”算调料、“鸡蛋面”算主食；手动改过的优先
-const KIND={蔬菜:'蔬菜 菜 菇 菌 笋 葱 姜 蒜 韭 芹 椒 瓜 番茄 西红柿 蕃茄 茄子 茄 土豆 马铃薯 洋芋 山药 芋头 芋 红薯 紫薯 地瓜 番薯 萝卜 藕 菜花 西兰花 西蓝花 豆芽 豆角 豇豆 四季豆 扁豆 毛豆 豌豆 荷兰豆 蚕豆 玉米 玉米粒 秋葵 海带 菠菜 茼蒿 蒿 罗勒 薄荷 紫苏 鱼腥草 苗 葱花 蒜瓣 百合 荸荠 马蹄 菱角',
+const KIND={蔬菜:'蔬菜 菜 菇 菌 笋 葱 姜 蒜 韭 芹 椒 瓜 番茄 西红柿 蕃茄 茄子 茄 土豆 马铃薯 洋芋 山药 芋头 芋 红薯 紫薯 地瓜 番薯 萝卜 藕 菜花 西兰花 西蓝花 豆芽 豆角 豇豆 四季豆 扁豆 毛豆 豌豆 荷兰豆 蚕豆 玉米 玉米粒 秋葵 海带 菠菜 茼蒿 蒿 罗勒 薄荷 紫苏 鱼腥草 苗 葱花 蒜瓣 百合 荸荠 马蹄 菱角 西葫芦 葫芦',
 水果:'水果 果 桃 梨 橙 橙子 橘 橘子 桔 柚 蕉 香蕉 葡萄 提子 柠檬 莓 樱桃 西瓜 哈密瓜 甜瓜 香瓜 木瓜 荔枝 龙眼 李子 杏 柿子 石榴 椰子 凤梨 菠萝 榴莲 山竹 枇杷 杨梅 甘蔗 青柠',
 肉类:'肉 鸡 鸭 鹅 猪 牛 羊 排骨 肋排 肋条 棒骨 筒骨 骨 里脊 腩 腱子 腱 鸡腿 腿 翅 翅中 翅根 爪 蹄 肝 猪肚 牛肚 毛肚 百叶 肥肠 大肠 猪血 鸭血 培根 火腿 火腿肠 香肠 腊肠 肠 肉末 肉馅 肉片 肉丝 肉丁 丸 丸子 牛排 猪排 鸡排 肥牛 肥羊 鸡胗 鸡心',
 水产:'鱼 虾 蟹 贝 蛤 蛤蜊 蛏 蛏子 鱿 花甲 生蚝 蚝 海参 海鲜 鱼片 鱼丸 虾丸 虾滑 虾仁 虾米 虾皮 鱼头 鱼籽 蟹棒 螺 海蜇 小龙虾 干贝',
@@ -328,14 +329,20 @@ async function readLink(h){let b=Uint8Array.from(atob(h.slice(4).replace(/-/g,'+
  const j=JSON.parse(new TextDecoder().decode(b)),S=(v,n)=>(typeof v==='string'?v:'').slice(0,n),A=(v,n)=>arr(v).slice(0,200).map(x=>S(x,n)).filter(Boolean),N=v=>Math.min(9999,Math.max(0,Math.round(+v)||0));
  if(!Array.isArray(j)||!S(j[0],80).trim())throw Error('bad');return{name:S(j[0],80).trim(),serv:Math.min(99,N(j[1])),min:N(j[2]),ing:A(j[3],500),steps:A(j[4],5000),tags:A(j[5],30),note:S(j[6],20000),src:S(j[7],2000)}}
 let gotKey='',gotR=null;
-async function drawGot(h){if(gotKey===h)return;gotKey=h;gotR=null;$('got').innerHTML='<p>正在打开分享的食谱…</p>';let x;try{x=await readLink(h)}catch{}
+let bookBack=false;
+function drawBook(h){let n='';try{n=decodeURIComponent(h.slice(3))}catch{}const x=BOOK.find(x=>x.name===n);if(!x)return swap('#fridge');gotKey=h;gotR=x;const M=x.ing.filter(l=>!canUse(ingName(l)));
+ $('got').innerHTML=`<p class="soft">内置的家常菜</p><h2>${esc(x.name)}</h2><p class="soft" style="margin-top:8px">${[x.serv+' 人份',x.min+' 分钟',...x.tags].join('，')}</p>
+ <div class="row"><button class="go" data-g="save">存进我的食谱</button>${M.length?'<button data-g="buy">缺的加入购物清单</button>':''}<button data-g="back">返回</button></div>
+ <h3>食材</h3><ul>${x.ing.map(l=>`<li>${esc(l)}${M.includes(l)?' <span class="soft">还没有</span>':''}</li>`).join('')}</ul>${kcalHtml(x)}<h3>步骤</h3><ol>${x.steps.map((t,i)=>`<li>${i+1}. ${esc(t)}</li>`).join('')}</ol><p class="soft" style="margin-top:20px">存下以后，可以改用量、加照片、开做菜模式。</p>`}
+async function drawGot(h){if(h.startsWith('#b-'))return drawBook(h);if(gotKey===h)return;gotKey=h;gotR=null;$('got').innerHTML='<p>正在打开分享的食谱…</p>';let x;try{x=await readLink(h)}catch{}
  if(gotKey!==h)return;if(!x){$('got').innerHTML='<h2>这个链接打不开</h2><p style="margin:12px 0">可能没有复制完整。请让对方重新发一次，再把整段文字粘贴进来。</p><button data-g="no">回到我的食谱</button>';return}
  gotR=x;const web=!window.App&&!alone;
  $('got').innerHTML=`<p class="soft">别人分享给你的食谱</p><h2>${esc(x.name)}</h2><p class="soft" style="margin-top:8px">${[x.serv&&x.serv+' 人份',x.min&&x.min+' 分钟',...x.tags.map(esc)].filter(Boolean).join('，')}</p>
  <div class="row"><button class="go" data-g="save">存进我的食谱</button><button data-g="no">不用了</button></div>${all.some(r=>r.name===x.name)?'<p class="soft" style="margin-top:8px">你已经有一道同名的食谱，存下后会是两道。</p>':''}
  ${web?'<div class="plan"><p>平时用桌面图标或安卓 App 的话，先别在这里存。复制链接，到那边点“添加食谱”，粘贴到最上面的框里。</p><div class="row"><button data-g="copy">复制链接</button></div></div>':''}
  ${x.ing.length?`<h3>食材</h3><ul>${x.ing.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${x.steps.length?`<h3>步骤</h3><ol>${x.steps.map((t,i)=>`<li>${i+1}. ${esc(t)}</li>`).join('')}</ol>`:''}${x.note?`<h3>心得</h3><p class="pre">${esc(x.note)}</p>`:''}${x.src?`<p class="soft" style="margin-top:20px">来源：${esc(x.src)}</p>`:''}`}
-$('got').onclick=async e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;if(g==='no')return swap('');
+$('got').onclick=async e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;if(g==='no')return swap('');if(g==='back'){if(bookBack){bookBack=false;history.back()}else swap('#fridge');return}
+ if(g==='buy'&&gotR)return buyMiss(gotR);
  if(g==='copy')try{await copyText(location.href);toast('链接已复制')}catch{toast('浏览器不允许复制')}
  if(g==='save'&&gotR){b.disabled=true;const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(await write(()=>local.set(id,{...gotR,photo:'',fav:false,cooked:[],at:Date.now()}))){swap('#r-'+id);toast('已存进你的食谱')}else b.disabled=false}};
 // 分享图片
@@ -467,18 +474,138 @@ const SAME=[['番茄','西红柿','蕃茄'],['土豆','马铃薯','洋芋'],['�
  STAPLE=/^(?:(?:食用|植物|花生|菜籽|玉米|葵花籽|橄榄|色拉|食|热)?油|(?:食|海|细)?盐|(?:白|砂|白砂|细砂|冰)?糖|生抽|老抽|酱油|蚝油|(?:香|陈|米|白)?醋|料酒|香油|芝麻油|淀粉|(?:白|黑)?胡椒粉?|鸡精|味精|(?:清|温|热|开|冷|凉)?水)$/;
 const ingName=l=>{const x=String(l).replace(/[（(][^）)]*[）)]?/g,' ').trim().replace(/^[0-9./~～–-]+\s*(?:个|只|根|颗|克|g|勺|片|块|瓣|把|斤|两|毫升|ml)?\s*(?=\D)/i,'').replace(/\s*[:：]\s*/,' ').trim();
  return x.split(/\s+/)[0].replace(/(?:约|大约)?[0-9].*$/,'').replace(/(?:适量|少许|少量|若干|一点|一些)$/,'').replace(/[一二两三四五六七八九十半几]+(?:个|只|根|颗|勺|大勺|小勺|片|块|瓣|把|小把|斤|两|碗|杯|盒|袋|条|棵|朵)$/,'').replace(/^[^\p{L}]+|[^\p{L}]+$/gu,'').slice(0,12)};
-const sameIng=(a,b)=>{a=canon(a);b=canon(b);return a===b||(Math.min(a.length,b.length)>1&&(a.endsWith(b)||b.endsWith(a)))};
+const sameIng=(a,b)=>{a=canon(a);b=canon(b);if(/^(?:小白菜(?:大?白菜)|大?白菜小白菜|胡萝卜(?:白)?萝卜|(?:白)?萝卜胡萝卜)$/.test(a+b))return false;return a===b||(Math.min(a.length,b.length)>1&&(a.endsWith(b)||b.endsWith(a)))};
 const useSt=()=>{try{return localStorage.getItem('nostaple')!=='1'}catch{return true}},hasIng=n=>!n||(useSt()&&STAPLE.test(n))||local.fridge.some(h=>sameIng(h,n));
 const editFridge=f=>line=line.then(()=>write(()=>local.setFridge(f(local.fridge)))),addFr=(L,N)=>N.reduce((L,n)=>n&&!L.some(x=>canon(x)===canon(n))?[...L,n]:L,L);
-function drawFridge(){const H=local.fridge,cnt=new Map;for(const r of all)for(const c of new Set(arr(r.ing).map(ingName).filter(Boolean).map(canon)))cnt.set(c,(cnt.get(c)||0)+1);
+// 内置家常菜：菜名|人份|分钟|标签|食材|步骤
+const BOOK=`番茄炒蛋|2|15|家常菜 快手 下饭|番茄 2 个、鸡蛋 3 个、葱 1 根、油 2 勺、糖 1 小勺、盐 适量|番茄切块，鸡蛋加少许盐打散，葱切花/热一勺油，倒入蛋液，凝固后划散盛出/再放一勺油，下番茄炒 3 分钟，炒出汁/加糖和盐，倒回鸡蛋翻匀，撒葱花出锅
+番茄鸡蛋汤|2|15|汤羹 快手|番茄 1 个、鸡蛋 2 个、葱 1 根、油 1 勺、盐 适量、香油 1 小勺|番茄切小块，鸡蛋打散/热油炒番茄 2 分钟，炒出汁/加两碗半水，烧开后煮 3 分钟/转小火，慢慢淋入蛋液，等蛋花浮起再搅动/加盐和香油，撒葱花
+番茄鸡蛋面|1|20|快手 早餐|番茄 1 个、鸡蛋 2 个、面条 100 克、葱 1 根、油 1 勺、生抽 1 勺、盐 适量|鸡蛋打散炒熟盛出，番茄切块/用底油炒番茄 2 分钟，加两碗水和生抽烧开/下面条煮熟，时间看包装/放回鸡蛋，加盐，撒葱花
+蛋炒饭|1|10|快手|米饭 1 碗、鸡蛋 2 个、葱 2 根、油 1 勺、盐 适量、生抽 1 小勺|米饭提前拨散，鸡蛋打散，葱切花/热油倒蛋液，半凝固时下米饭/大火翻炒 3 分钟，炒到米粒松散、热透/沿锅边淋生抽，加盐和葱花翻匀
+水蒸蛋|2|15|早餐 快手|鸡蛋 3 个、温水 300 毫升、盐 1 克、生抽 1 小勺、香油 1 小勺|鸡蛋打散，加盐和温水搅匀，水量约是蛋液的两倍/过筛撇去浮沫，盖上盘子或扎了孔的保鲜膜/水开后上锅，中小火蒸 10 分钟，关火焖 3 分钟/蛋液完全凝固后，淋生抽和香油
+韭菜炒鸡蛋|2|10|家常菜 快手|韭菜 200 克、鸡蛋 3 个、油 2 勺、盐 适量|韭菜洗净沥干切段，鸡蛋打散/热油炒熟鸡蛋，盛出/大火下韭菜炒 1 分钟，变软就倒回鸡蛋/加盐翻匀出锅
+黄瓜炒鸡蛋|2|10|家常菜 快手|黄瓜 1 根、鸡蛋 3 个、蒜 2 瓣、油 2 勺、盐 适量|黄瓜切片，蒜切末，鸡蛋打散/热油炒熟鸡蛋盛出/爆香蒜末，下黄瓜炒 2 分钟/倒回鸡蛋，加盐翻匀
+青椒炒鸡蛋|2|10|家常菜 快手 下饭|青椒 2 个、鸡蛋 3 个、油 2 勺、生抽 1 小勺、盐 适量|青椒切丝，鸡蛋打散/热油炒熟鸡蛋盛出/下青椒炒 2 分钟到断生/倒回鸡蛋，加生抽和盐翻匀
+洋葱炒鸡蛋|2|10|家常菜 快手|洋葱 1 个、鸡蛋 3 个、油 2 勺、生抽 1 小勺、盐 适量|洋葱切丝，鸡蛋打散/热油炒熟鸡蛋盛出/下洋葱炒 3 分钟，炒软炒香/倒回鸡蛋，加生抽和盐翻匀
+木耳炒鸡蛋|2|15|家常菜 快手|木耳 100 克、鸡蛋 3 个、葱 1 根、油 2 勺、生抽 1 勺、盐 适量|干木耳提前泡 1 小时，洗净撕小朵，用开水焯 3 分钟/鸡蛋打散炒熟盛出/爆香葱花，下木耳炒 2 分钟/倒回鸡蛋，加生抽和盐翻匀
+紫菜蛋花汤|2|10|汤羹 快手|紫菜 5 克、鸡蛋 1 个、虾皮 5 克、葱 1 根、盐 适量、香油 1 小勺|锅里加三碗水烧开，放入紫菜和虾皮/煮 1 分钟，转小火淋入打散的蛋液/蛋花浮起后加盐和香油，撒葱花
+丝瓜蛋汤|2|15|汤羹 快手|丝瓜 1 根、鸡蛋 2 个、姜 2 片、油 1 勺、盐 适量|丝瓜去皮切滚刀块，鸡蛋打散/热油炒熟鸡蛋，加姜片和三碗开水/煮 3 分钟到汤发白，下丝瓜再煮 3 分钟/加盐出锅
+虎皮鸡蛋|3|25|家常菜 下饭|鸡蛋 6 个、油 3 勺、生抽 2 勺、老抽 半勺、糖 1 勺、八角 1 颗|鸡蛋冷水下锅，水开后煮 10 分钟，过凉水剥壳，擦干表面/少油小火慢煎，不断滚动，煎到表皮起皱/加生抽、老抽、糖、八角和一碗水/小火煮 10 分钟，大火收汁
+洋葱炒肉|2|15|家常菜 快手 下饭|里脊肉 200 克、洋葱 1 个、油 2 勺、生抽 1 勺、料酒 1 勺、淀粉 1 小勺、盐 适量|肉切薄片，用生抽、料酒、淀粉抓匀，腌 10 分钟/洋葱切丝/热油下肉片，炒到完全变色盛出/下洋葱炒 2 分钟，倒回肉片，加盐翻匀
+青椒肉丝|2|20|家常菜 下饭|里脊肉 200 克、青椒 3 个、蒜 2 瓣、油 2 勺、生抽 1 勺、料酒 1 勺、淀粉 1 小勺、盐 适量|肉切丝，用生抽、料酒、淀粉抓匀，腌 10 分钟/青椒切丝，蒜切末/热油滑炒肉丝，完全变色后盛出/爆香蒜末，下青椒炒 2 分钟，倒回肉丝，加盐炒匀
+鱼香肉丝|2|25|家常菜 下饭|里脊肉 200 克、胡萝卜 半根、木耳 50 克、青椒 1 个、蒜 3 瓣、姜 2 片、豆瓣酱 1 勺、油 2 勺、糖 1 勺、醋 1 勺、生抽 1 勺、淀粉 1 勺|肉切丝，用半勺淀粉和少许水抓匀，腌 10 分钟/胡萝卜、木耳、青椒切丝。糖、醋、生抽、剩下的淀粉加三勺水调成汁/热油炒肉丝，变色后盛出/小火炒香豆瓣酱和姜蒜末，下配菜炒 2 分钟/倒回肉丝，淋入料汁，大火炒到浓稠
+蒜苗炒肉|2|15|家常菜 下饭|五花肉 200 克、蒜苗 1 把、油 1 勺、生抽 1 勺、盐 适量|五花肉切薄片，蒜苗切段/少油下肉片，中火煸炒 5 分钟，煸出油、边缘微黄/加生抽炒匀，下蒜苗炒 2 分钟/加盐出锅
+芹菜炒肉丝|2|15|家常菜 快手|里脊肉 150 克、芹菜 200 克、蒜 2 瓣、油 2 勺、生抽 1 勺、淀粉 1 小勺、盐 适量|肉切丝，用生抽和淀粉抓匀，腌 10 分钟/芹菜切段，蒜切末/热油炒肉丝，变色后盛出/爆香蒜末，下芹菜炒 3 分钟，倒回肉丝，加盐炒匀
+黄瓜炒肉片|2|15|家常菜 快手|里脊肉 150 克、黄瓜 1 根、蒜 2 瓣、油 2 勺、生抽 1 勺、淀粉 1 小勺、盐 适量|肉切片，用生抽和淀粉抓匀，腌 10 分钟，黄瓜切片/热油炒肉片，变色后盛出/爆香蒜末，下黄瓜炒 1 分钟/倒回肉片，加盐炒匀
+香菇炒肉片|2|20|家常菜 下饭|里脊肉 200 克、香菇 8 朵、青椒 1 个、蒜 2 瓣、油 2 勺、生抽 1 勺、蚝油 1 勺、淀粉 1 小勺|肉切片，用生抽和淀粉抓匀，腌 10 分钟/香菇和青椒切片/热油炒肉片，变色后盛出/爆香蒜末，下香菇炒 4 分钟到变软出水/下青椒和肉片，加蚝油，再炒 1 分钟
+土豆丝炒肉|2|20|家常菜 下饭|里脊肉 150 克、土豆 1 个、青椒 1 个、蒜 2 瓣、油 2 勺、生抽 1 勺、醋 1 小勺、盐 适量|土豆切丝，泡水洗去淀粉，沥干。青椒和肉切丝，肉用生抽抓匀/热油炒肉丝，变色后盛出/爆香蒜末，下土豆丝大火炒 4 分钟/下青椒和肉丝，加醋和盐，再炒 1 分钟
+红烧肉|4|90|家常菜 下饭|五花肉 500 克、冰糖 20 克、葱 1 根、姜 4 片、八角 2 颗、生抽 2 勺、老抽 1 勺、料酒 2 勺、油 1 勺|五花肉切块，冷水下锅，加一勺料酒，煮开后焯 3 分钟，捞出洗净/少油小火炒化冰糖，炒到枣红色，下肉块翻炒上色/加葱、姜、八角、生抽、老抽和剩下的料酒炒香/加开水没过肉，小火炖 1 小时/大火收汁到浓稠
+土豆烧肉|3|60|家常菜 下饭|五花肉 300 克、土豆 2 个、葱 1 根、姜 3 片、八角 1 颗、生抽 2 勺、老抽 半勺、料酒 1 勺、糖 1 勺、盐 适量|五花肉切块，煸炒到出油、表面微黄/加葱姜八角、料酒、生抽、老抽和糖炒匀/加开水没过肉，小火炖 30 分钟/放入土豆块再炖 15 分钟，加盐，大火收汁
+回锅肉|3|40|家常菜 下饭|五花肉 300 克、蒜苗 1 把、青椒 1 个、姜 3 片、豆瓣酱 1 勺、油 1 勺、糖 1 小勺|五花肉整块冷水下锅，加姜片，煮开后转小火煮 25 分钟，筷子能扎透、没有血水/放凉切薄片，蒜苗切段，青椒切块/少油煸炒肉片到卷边出油/推到一边，小火炒香豆瓣酱，和肉炒匀/下青椒和蒜苗，加糖，大火炒 2 分钟
+肉末茄子|2|25|家常菜 下饭|茄子 2 根、肉末 150 克、蒜 4 瓣、葱 1 根、豆瓣酱 1 勺、油 3 勺、生抽 1 勺、糖 1 小勺|茄子切条，撒点盐腌 10 分钟，挤掉水分/用两勺油把茄子煎软盛出/剩下的油炒散肉末，炒到变色出香/下蒜末和豆瓣酱炒香，加生抽、糖和小半碗水/倒入茄子，焖 5 分钟，撒葱花
+麻婆豆腐|2|20|家常菜 下饭|豆腐 1 块、肉末 100 克、豆瓣酱 1 勺、蒜 3 瓣、姜 2 片、葱 1 根、花椒粉 1 小勺、油 2 勺、生抽 1 勺、淀粉 1 勺|豆腐切小块，淡盐水煮 2 分钟捞出/热油炒散肉末，炒到变色出香/下豆瓣酱和姜蒜末，小火炒出红油/加一碗水、生抽和豆腐，小火煮 5 分钟/淀粉加水调匀，分两次倒入，收浓后撒花椒粉和葱花
+肉末豆角|2|20|家常菜 下饭|豆角 300 克、肉末 150 克、蒜 3 瓣、干辣椒 3 个、油 2 勺、生抽 2 勺、盐 适量|豆角切小段/热油炒散肉末，变色后加一勺生抽炒香盛出/爆香蒜末和干辣椒，下豆角翻炒 2 分钟/加半碗水，盖盖焖 10 分钟，豆角一定要熟透/倒回肉末，加剩下的生抽和盐，炒干水分
+肉末粉丝|2|20|家常菜 下饭|粉丝 1 把、肉末 100 克、蒜 2 瓣、葱 1 根、豆瓣酱 1 勺、油 2 勺、生抽 1 勺|粉丝用温水泡软，沥干剪短/热油炒散肉末，炒到变色/下蒜末和豆瓣酱炒香，加生抽和一碗水/下粉丝煮 3 分钟，煮到汤汁快收干，撒葱花
+肉末蒸蛋|2|20|家常菜|鸡蛋 3 个、肉末 80 克、温水 250 毫升、葱 1 根、油 1 勺、生抽 1 勺、盐 1 克|鸡蛋加盐和温水打匀，过筛/水开后上锅，盖盘子中小火蒸 10 分钟到凝固/热油把肉末炒熟，加生抽炒香/肉末铺在蒸蛋上，撒葱花
+冬瓜丸子汤|3|30|汤羹|冬瓜 400 克、肉末 250 克、鸡蛋 1 个、葱 1 根、姜 3 片、生抽 1 勺、淀粉 1 勺、盐 适量|肉末加蛋清、姜末、生抽、淀粉和少许盐，朝一个方向搅到有黏性/冬瓜切薄片/烧一锅水，水快开时转小火，把肉末挤成小丸子下锅/丸子都浮起后放冬瓜，煮 8 分钟，丸子中间没有粉色就是熟了/加盐，撒葱花
+玉米排骨汤|4|90|汤羹|排骨 500 克、玉米 2 根、胡萝卜 1 根、姜 4 片、料酒 1 勺、盐 适量|排骨冷水下锅，加料酒煮开，焯 3 分钟，捞出洗净/排骨、姜片放锅里，加足量热水，烧开后小火炖 50 分钟/放入玉米段和胡萝卜块，再炖 20 分钟/出锅前加盐
+莲藕排骨汤|4|100|汤羹|排骨 500 克、莲藕 1 节、姜 4 片、料酒 1 勺、盐 适量|排骨冷水下锅，加料酒煮开，焯 3 分钟，捞出洗净/莲藕去皮切块/排骨、莲藕、姜片加足量热水，烧开后小火炖 80 分钟/出锅前加盐
+冬瓜排骨汤|4|75|汤羹|排骨 500 克、冬瓜 500 克、姜 4 片、葱 1 根、料酒 1 勺、盐 适量|排骨冷水下锅，加料酒煮开，焯 3 分钟，捞出洗净/排骨和姜片加热水，烧开后小火炖 50 分钟/放冬瓜块再炖 15 分钟/加盐，撒葱花
+糖醋排骨|3|60|家常菜 下饭|排骨 500 克、姜 3 片、葱 1 根、料酒 1 勺、生抽 2 勺、醋 4 勺、冰糖 30 克、油 1 勺|排骨冷水下锅，加料酒煮开，焯 3 分钟，捞出洗净沥干/少油把排骨煎到两面微黄/加葱姜、生抽、三勺醋、冰糖和没过排骨的热水/小火炖 40 分钟/大火收汁，出锅前再淋一勺醋
+土豆烧排骨|3|60|家常菜 下饭|排骨 500 克、土豆 2 个、姜 3 片、葱 1 根、八角 1 颗、生抽 2 勺、老抽 半勺、料酒 1 勺、油 1 勺、盐 适量|排骨焯水 3 分钟，捞出洗净沥干/热油把排骨炒到微黄，加葱姜八角和料酒炒香/加生抽、老抽和没过排骨的热水，小火炖 35 分钟/放土豆块再炖 15 分钟，加盐，大火收汁
+豆角焖排骨|3|60|家常菜 下饭|排骨 400 克、豆角 300 克、姜 3 片、蒜 4 瓣、生抽 2 勺、老抽 半勺、料酒 1 勺、油 1 勺、盐 适量|排骨焯水 3 分钟，捞出洗净/热油炒香姜蒜，下排骨炒到微黄/加料酒、生抽、老抽和热水，小火炖 35 分钟/放豆角段，盖盖焖 15 分钟，豆角一定要熟透/加盐，收汁
+手撕包菜|2|10|家常菜 快手 下饭|包菜 半个、蒜 3 瓣、干辣椒 3 个、油 2 勺、生抽 1 勺、醋 1 小勺、盐 适量|包菜撕成片，洗净，水一定要沥干/热油爆香蒜片和干辣椒/大火下包菜炒 2 分钟，边缘变软/沿锅边淋生抽和醋，加盐翻匀
+包菜炒肉|2|15|家常菜 下饭|五花肉 150 克、包菜 半个、蒜 3 瓣、干辣椒 3 个、油 1 勺、生抽 1 勺、盐 适量|五花肉切薄片，包菜撕片沥干/少油煸炒肉片 5 分钟，煸到出油微黄/下蒜和干辣椒炒香/大火下包菜炒 3 分钟，加生抽和盐
+可乐鸡翅|3|35|家常菜 下饭|鸡翅 10 个、可乐 1 罐、姜 3 片、葱 1 根、生抽 2 勺、老抽 半勺、料酒 1 勺、油 1 勺|鸡翅两面划几刀，冷水下锅，加料酒焯 3 分钟，捞出擦干/少油把鸡翅煎到两面金黄/加葱姜、生抽、老抽，倒入可乐/烧开后小火炖 20 分钟，大火收汁
+红烧鸡翅|3|35|家常菜 下饭|鸡翅 10 个、姜 3 片、葱 1 根、生抽 2 勺、老抽 半勺、料酒 1 勺、糖 1 勺、油 1 勺|鸡翅两面划刀，用一勺生抽和料酒腌 10 分钟/少油把鸡翅煎到两面金黄/加葱姜、剩下的生抽、老抽、糖和没过一半的热水/盖盖小火焖 15 分钟，大火收汁
+土豆烧鸡|3|45|家常菜 下饭|鸡腿 3 个、土豆 2 个、青椒 1 个、姜 3 片、蒜 4 瓣、生抽 2 勺、老抽 半勺、料酒 1 勺、油 2 勺、盐 适量|鸡腿剁块，焯水 2 分钟，捞出沥干/热油炒香姜蒜，下鸡块炒到表面微黄/加料酒、生抽、老抽和没过鸡块的热水，炖 15 分钟/放土豆块再炖 15 分钟/放青椒块，加盐，大火收汁
+香菇滑鸡|3|35|家常菜 下饭|鸡腿 3 个、香菇 8 朵、姜 4 片、葱 1 根、生抽 1 勺、蚝油 1 勺、淀粉 1 勺、料酒 1 勺、油 1 勺|鸡腿去骨切小块，香菇切片/鸡肉、香菇、姜丝加所有调料抓匀，腌 15 分钟/铺在盘子里，水开后大火蒸 15 分钟/最厚的一块切开没有粉色就是熟了，撒葱花
+宫保鸡丁|2|25|家常菜 下饭|鸡胸肉 300 克、花生米 50 克、葱 2 根、蒜 3 瓣、干辣椒 6 个、花椒 1 小勺、油 2 勺、生抽 2 勺、醋 1 勺、糖 1 勺、淀粉 1 勺|鸡胸肉切丁，用一勺生抽和半勺淀粉抓匀，腌 10 分钟/剩下的生抽、淀粉加醋、糖和两勺水调成汁/热油下鸡丁，炒到完全变色盛出/小火炒香花椒、干辣椒、葱段和蒜/倒回鸡丁，淋入料汁炒到浓稠，关火后拌入熟花生米
+黄瓜炒鸡丁|2|20|家常菜 快手|鸡胸肉 250 克、黄瓜 1 根、胡萝卜 半根、蒜 2 瓣、油 2 勺、生抽 1 勺、淀粉 1 小勺、盐 适量|鸡胸肉切丁，用生抽和淀粉抓匀，腌 10 分钟/黄瓜、胡萝卜切丁/热油炒鸡丁，炒到完全变色/下蒜末和胡萝卜炒 2 分钟，再下黄瓜炒 1 分钟，加盐
+西兰花炒鸡胸肉|2|20|家常菜 快手|鸡胸肉 250 克、西兰花 1 颗、蒜 3 瓣、油 1 勺、生抽 1 勺、蚝油 1 勺、淀粉 1 小勺|鸡胸肉切片，用生抽和淀粉抓匀，腌 10 分钟/西兰花切小朵，开水焯 1 分钟捞出/热油炒鸡肉，炒到完全变色/下蒜末和西兰花，加蚝油炒 1 分钟
+口水鸡|3|40|凉菜 下饭|鸡腿 3 个、姜 4 片、葱 2 根、蒜 4 瓣、花生米 20 克、料酒 1 勺、生抽 2 勺、醋 1 勺、糖 1 小勺、辣椒油 2 勺|鸡腿冷水下锅，加姜片、葱段和料酒，煮开后小火煮 20 分钟/扎一下最厚的地方，没有血水就捞出，放凉开水里泡凉/鸡腿去骨切条/蒜末加生抽、醋、糖、辣椒油调成汁，浇在鸡肉上，撒熟花生碎
+鸡汤|4|120|汤羹|鸡 1 只、香菇 6 朵、姜 5 片、葱 1 根、料酒 1 勺、红枣 5 颗、盐 适量|鸡剁块，冷水下锅，加料酒煮开，焯 3 分钟，捞出洗净/鸡块、姜片、葱段加足量热水，烧开后小火炖 60 分钟/放香菇和红枣再炖 30 分钟/出锅前加盐
+番茄牛腩|4|120|家常菜 下饭|牛腩 600 克、番茄 4 个、洋葱 半个、姜 4 片、八角 1 颗、番茄酱 2 勺、生抽 2 勺、料酒 1 勺、油 2 勺、盐 适量|牛腩切块，冷水下锅，加料酒焯 3 分钟，捞出洗净/热油炒软洋葱，下一半番茄和番茄酱炒出汁/放牛腩、姜片、八角和生抽，加热水没过/小火炖 90 分钟，炖到筷子能扎透/放剩下的番茄再煮 10 分钟，加盐
+土豆炖牛肉|4|110|家常菜 下饭|牛腩 500 克、土豆 2 个、胡萝卜 1 根、姜 4 片、葱 1 根、八角 2 颗、生抽 2 勺、老抽 1 勺、料酒 1 勺、油 1 勺、盐 适量|牛腩切块，冷水下锅，加料酒焯 3 分钟，捞出洗净/热油炒香葱姜八角，下牛肉，加生抽、老抽炒上色/加热水没过，小火炖 70 分钟/放土豆和胡萝卜，再炖 20 分钟/加盐，大火收汁
+萝卜炖牛腩|4|110|家常菜|牛腩 500 克、白萝卜 1 根、姜 5 片、葱 1 根、八角 1 颗、料酒 1 勺、盐 适量|牛腩切块，冷水下锅，加料酒焯 3 分钟，捞出洗净/牛腩、姜、葱、八角加足量热水，小火炖 70 分钟/放萝卜块再炖 25 分钟/加盐出锅
+洋葱炒牛肉|2|20|家常菜 快手 下饭|牛肉 250 克、洋葱 1 个、油 2 勺、生抽 1 勺、蚝油 1 勺、淀粉 1 小勺、黑胡椒 适量|牛肉逆着纹路切薄片，用生抽、淀粉和一勺水抓匀，腌 15 分钟/洋葱切丝/大火热油，下牛肉滑炒到变色盛出/下洋葱炒 2 分钟，倒回牛肉，加蚝油和黑胡椒炒匀
+青椒牛柳|2|20|家常菜 下饭|牛肉 250 克、青椒 2 个、蒜 2 瓣、油 2 勺、生抽 1 勺、蚝油 1 勺、淀粉 1 小勺|牛肉切条，用生抽、淀粉和一勺水抓匀，腌 15 分钟/青椒切条/大火热油，下牛肉滑炒到变色盛出/下蒜末和青椒炒 1 分钟，倒回牛肉，加蚝油炒匀
+番茄肥牛|2|20|汤羹 快手|肥牛 250 克、番茄 2 个、金针菇 1 把、蒜 2 瓣、番茄酱 1 勺、油 1 勺、生抽 1 勺、盐 适量|肥牛用开水烫到变色，捞出/热油炒香蒜末，下番茄丁和番茄酱炒 3 分钟，炒出汁/加两碗水和生抽烧开，放金针菇煮 5 分钟/放肥牛再煮 1 分钟，加盐
+葱爆羊肉|2|15|家常菜 快手|羊肉片 250 克、大葱 2 根、姜 2 片、油 2 勺、生抽 1 勺、料酒 1 勺、醋 1 小勺、盐 适量|羊肉片用料酒和生抽抓匀，大葱斜切段/大火热油，下姜丝和羊肉，炒到变色/下大葱炒 1 分钟到变软/加盐，淋醋翻匀出锅
+清蒸鲈鱼|3|25|家常菜|鲈鱼 1 条、姜 5 片、葱 2 根、料酒 1 勺、油 2 勺、蒸鱼豉油 2 勺|鱼处理干净，两面划几刀，抹料酒，放姜片腌 10 分钟/水开后上锅，大火蒸 8 到 10 分钟，关火焖 2 分钟，筷子能轻松扎透鱼背就熟了/倒掉盘里的水，换上新的葱丝姜丝/淋蒸鱼豉油，浇上烧热的油
+红烧鱼|3|35|家常菜 下饭|鲫鱼 1 条、姜 4 片、蒜 4 瓣、葱 2 根、干辣椒 2 个、油 3 勺、生抽 2 勺、老抽 半勺、料酒 1 勺、糖 1 小勺、醋 1 勺|鱼处理干净，两面划刀，用厨房纸擦干/热油，中小火把鱼两面煎黄，每面约 3 分钟/放姜蒜葱和干辣椒，加料酒、醋、生抽、老抽、糖/加热水到鱼身一半，盖盖小火焖 12 分钟/大火收汁
+鲫鱼豆腐汤|3|35|汤羹|鲫鱼 1 条、豆腐 1 块、姜 4 片、葱 1 根、油 2 勺、盐 适量|鲫鱼处理干净，擦干水/热油把鱼两面煎黄/放姜片，倒入足量开水，大火煮 10 分钟到汤发白/放豆腐块，中火煮 10 分钟/加盐，撒葱花
+番茄鱼片|2|30|汤羹 下饭|鱼片 300 克、番茄 3 个、金针菇 1 把、蒜 2 瓣、姜 2 片、番茄酱 1 勺、油 2 勺、淀粉 1 勺、料酒 1 勺、盐 适量|鱼片用料酒、淀粉和少许盐抓匀，腌 10 分钟/热油炒香姜蒜，下番茄丁和番茄酱炒 4 分钟，炒出汁/加三碗水烧开，放金针菇煮 3 分钟/鱼片一片片下锅，煮 3 分钟到全部变白、熟透，加盐
+香煎三文鱼|2|15|快手|三文鱼 2 块、柠檬 半个、油 1 勺、盐 适量、黑胡椒 适量|三文鱼擦干，两面抹盐和黑胡椒，腌 10 分钟/热油，中火把鱼皮朝下煎 4 分钟/翻面再煎 3 到 4 分钟，中间能轻松拨散就熟了/挤上柠檬汁
+白灼虾|3|15|家常菜 快手|基围虾 500 克、姜 4 片、葱 1 根、料酒 1 勺、生抽 2 勺、醋 1 勺|虾剪去须，挑掉虾线，洗净/烧一锅水，放姜片、葱段和料酒/水开后下虾，煮 3 分钟，虾全部变红、弯曲/捞出，配生抽、醋和姜末调的蘸料
+油焖大虾|3|20|家常菜 下饭|大虾 500 克、姜 3 片、葱 1 根、蒜 2 瓣、油 3 勺、番茄酱 1 勺、生抽 1 勺、糖 1 勺、料酒 1 勺|虾剪须、开背去虾线，擦干/热油下虾，两面煎红，压一压虾头出红油/放葱姜蒜炒香，加料酒、番茄酱、生抽、糖和小半碗水/盖盖中火焖 4 分钟，大火收汁
+虾仁滑蛋|2|15|家常菜 快手|虾仁 150 克、鸡蛋 4 个、葱 1 根、油 2 勺、料酒 1 小勺、淀粉 1 小勺、盐 适量|虾仁用料酒、淀粉和少许盐抓匀，腌 5 分钟/热油把虾仁炒 2 分钟，全部变红盛出/鸡蛋加盐和葱花打散，放入虾仁/锅里再热一勺油，倒入蛋液，小火推炒到蛋液凝固
+虾仁炒西兰花|2|15|家常菜 快手|虾仁 200 克、西兰花 1 颗、蒜 3 瓣、油 1 勺、料酒 1 小勺、蚝油 1 勺、盐 适量|虾仁用料酒和少许盐腌 5 分钟/西兰花切小朵，开水焯 1 分钟捞出/热油炒香蒜末，下虾仁炒 2 分钟到全部变红/下西兰花，加蚝油炒匀
+冬瓜虾皮汤|2|15|汤羹 快手|冬瓜 300 克、虾皮 10 克、姜 2 片、葱 1 根、油 1 勺、盐 适量|冬瓜去皮切薄片/热油炒香姜片和虾皮/下冬瓜翻炒 1 分钟，加三碗水/煮 8 分钟到冬瓜透明，加盐，撒葱花
+辣炒花甲|2|15|家常菜 快手|花甲 500 克、姜 3 片、蒜 4 瓣、干辣椒 4 个、葱 1 根、油 2 勺、豆瓣酱 1 勺、生抽 1 勺、料酒 1 勺|花甲放淡盐水里吐沙 2 小时，洗净/热油炒香姜蒜、干辣椒和豆瓣酱/大火下花甲，加料酒和生抽，盖盖焖 3 分钟/全部开口后再炒 1 分钟，没开口的扔掉，撒葱花
+酸辣土豆丝|2|15|家常菜 快手 下饭|土豆 2 个、青椒 1 个、蒜 2 瓣、干辣椒 4 个、油 2 勺、醋 2 勺、盐 适量|土豆切细丝，泡水洗两遍，沥干。青椒切丝/热油炒香蒜末和干辣椒/大火下土豆丝炒 3 分钟，中间淋醋/下青椒，加盐再炒 1 分钟
+地三鲜|3|30|家常菜 下饭|茄子 1 根、土豆 1 个、青椒 1 个、蒜 4 瓣、油 4 勺、生抽 2 勺、蚝油 1 勺、糖 1 小勺、淀粉 1 小勺|茄子、土豆切滚刀块，青椒切块/多放点油，先把土豆煎到金黄熟透盛出，再把茄子煎软盛出/生抽、蚝油、糖、淀粉加半碗水调成汁/爆香蒜末，倒回土豆和茄子，淋入料汁/下青椒，大火炒到汤汁浓稠
+青椒土豆片|2|20|家常菜 下饭|土豆 2 个、青椒 1 个、蒜 2 瓣、油 2 勺、生抽 1 勺、盐 适量|土豆切薄片，泡水沥干，青椒切块/热油炒香蒜末，下土豆片中火炒 5 分钟/加小半碗水焖 3 分钟，土豆熟透/下青椒，加生抽和盐，再炒 1 分钟
+番茄土豆汤|3|30|汤羹|番茄 2 个、土豆 1 个、葱 1 根、油 1 勺、盐 适量|番茄、土豆切小块/热油炒番茄 3 分钟，炒出汁/下土豆炒匀，加四碗水/烧开后中火煮 15 分钟到土豆软烂，加盐，撒葱花
+土豆泥|2|25|家常菜|土豆 2 个、牛奶 50 毫升、黄油 10 克、盐 适量、黑胡椒 适量|土豆去皮切块，蒸 20 分钟，筷子能轻松扎透/趁热压成泥/加牛奶和黄油，搅到顺滑/加盐和黑胡椒拌匀
+红烧茄子|2|25|家常菜 下饭|茄子 2 根、蒜 4 瓣、葱 1 根、油 3 勺、生抽 2 勺、糖 1 勺、醋 1 小勺、淀粉 1 小勺|茄子切条，撒点盐腌 10 分钟，挤掉水分/热油把茄子煎软盛出/生抽、糖、醋、淀粉加半碗水调成汁/爆香蒜末，倒回茄子，淋入料汁，焖 3 分钟，撒葱花
+蒜泥茄子|2|20|凉菜|茄子 2 根、蒜 4 瓣、香菜 1 根、生抽 2 勺、醋 1 勺、香油 1 小勺、盐 适量|茄子切段，水开后蒸 12 分钟，蒸到软烂/放凉撕成条，倒掉多余的水/蒜末加生抽、醋、香油和盐调匀/浇在茄子上，撒香菜拌匀
+拍黄瓜|2|10|凉菜 快手|黄瓜 2 根、蒜 3 瓣、生抽 1 勺、醋 2 勺、糖 1 小勺、香油 1 小勺、盐 适量|黄瓜拍裂切段，加盐腌 5 分钟，倒掉水/蒜切末，加生抽、醋、糖、香油调匀/拌进黄瓜里
+凉拌木耳|2|15|凉菜 快手|木耳 150 克、蒜 3 瓣、香菜 1 根、生抽 2 勺、醋 2 勺、糖 1 小勺、香油 1 小勺|干木耳提前泡 1 小时，不要泡过夜，洗净撕小朵/开水煮 5 分钟，捞出过凉开水，沥干/蒜末加生抽、醋、糖、香油调匀/和木耳、香菜拌匀
+皮蛋豆腐|2|10|凉菜 快手|嫩豆腐 1 盒、皮蛋 2 个、蒜 2 瓣、葱 1 根、生抽 2 勺、醋 1 勺、香油 1 小勺|豆腐倒扣在盘里，切片/皮蛋剥壳切小块，铺在豆腐上/蒜末加生抽、醋、香油调匀/浇在豆腐上，撒葱花
+小葱拌豆腐|2|10|凉菜 快手|嫩豆腐 1 盒、葱 3 根、盐 适量、香油 1 勺|豆腐切块，用开水烫 1 分钟，沥干/葱切花/豆腐放凉后，加盐、香油和葱花，轻轻拌匀
+家常豆腐|2|25|家常菜 下饭|豆腐 1 块、青椒 1 个、木耳 50 克、蒜 2 瓣、豆瓣酱 1 勺、油 3 勺、生抽 1 勺、淀粉 1 小勺|豆腐切厚片，擦干，用两勺油煎到两面金黄盛出/青椒切块，木耳撕小朵/用底油炒香蒜末和豆瓣酱，下木耳和青椒炒 2 分钟/放回豆腐，加生抽和半碗水煮 3 分钟/淀粉加水调匀倒入，收浓
+蘑菇豆腐汤|2|20|汤羹|蘑菇 150 克、豆腐 1 块、姜 2 片、葱 1 根、油 1 勺、盐 适量|蘑菇切片，豆腐切块/热油炒香姜片，下蘑菇炒 3 分钟，炒软出水/加三碗开水和豆腐，中火煮 10 分钟/加盐，撒葱花
+白菜炖豆腐|2|25|家常菜|白菜 400 克、豆腐 1 块、葱 1 根、姜 2 片、油 1 勺、生抽 1 勺、盐 适量|白菜切段，豆腐切块/热油炒香葱姜，先下白菜帮炒 2 分钟，再下菜叶/放豆腐和生抽，加一碗水/中火炖 10 分钟，加盐
+白菜猪肉炖粉条|3|40|家常菜 下饭|五花肉 250 克、白菜 500 克、粉条 1 把、葱 1 根、姜 3 片、八角 1 颗、生抽 2 勺、老抽 半勺、盐 适量|粉条提前用温水泡软，五花肉切片，白菜切段/五花肉煸炒 5 分钟到出油，加葱姜八角炒香/加生抽、老抽，下白菜炒软/加热水没过，炖 15 分钟/放粉条再炖 8 分钟，加盐
+醋溜白菜|2|15|家常菜 快手|白菜 400 克、蒜 2 瓣、干辣椒 3 个、油 2 勺、醋 2 勺、生抽 1 勺、糖 1 小勺、淀粉 1 小勺|白菜帮斜切片，菜叶切段/醋、生抽、糖、淀粉加两勺水调成汁/热油炒香蒜和干辣椒，下菜帮大火炒 2 分钟/下菜叶炒 1 分钟，淋入料汁翻匀
+蒜蓉西兰花|2|10|家常菜 快手|西兰花 1 颗、蒜 5 瓣、油 1 勺、蚝油 1 勺、盐 适量|西兰花切小朵，洗净/开水加点盐，焯 2 分钟捞出/热油小火炒香蒜末/下西兰花，加蚝油和盐炒匀
+蒜蓉生菜|2|10|家常菜 快手|生菜 1 把、蒜 4 瓣、油 1 勺、蚝油 1 勺、生抽 1 勺|生菜洗净，开水烫 30 秒捞出沥干，摆盘/热油小火炒香蒜末/加蚝油、生抽和两勺水烧开/浇在生菜上
+清炒小白菜|2|10|家常菜 快手|小白菜 300 克、蒜 3 瓣、油 1 勺、盐 适量|小白菜洗净沥干，蒜切末/热油炒香蒜末/大火下小白菜炒 2 分钟到变软/加盐翻匀
+蒜蓉菠菜|2|10|家常菜 快手|菠菜 300 克、蒜 4 瓣、油 1 勺、盐 适量|菠菜洗净切段，开水焯 1 分钟捞出，挤掉水分/热油炒香蒜末/下菠菜大火炒 1 分钟，加盐翻匀
+香菇青菜|2|15|家常菜 快手|青菜 300 克、香菇 6 朵、蒜 2 瓣、油 2 勺、蚝油 1 勺、盐 适量|香菇切片，青菜洗净/热油炒香蒜末，下香菇炒 4 分钟到变软/下青菜大火炒 2 分钟/加蚝油和盐翻匀
+芹菜炒香干|2|15|家常菜 快手|芹菜 250 克、香干 4 块、蒜 2 瓣、油 2 勺、生抽 1 勺、盐 适量|芹菜切段，香干切条/热油炒香蒜末，下香干炒 2 分钟/下芹菜大火炒 3 分钟/加生抽和盐翻匀
+韭菜炒香干|2|10|家常菜 快手|韭菜 200 克、香干 4 块、油 2 勺、生抽 1 勺、盐 适量|韭菜切段，香干切条/热油下香干炒 2 分钟，加生抽/大火下韭菜炒 1 分钟/加盐翻匀
+清炒豆芽|2|10|家常菜 快手|豆芽 300 克、蒜 2 瓣、葱 1 根、油 2 勺、醋 1 勺、盐 适量|豆芽洗净沥干/热油炒香蒜末/大火下豆芽炒 3 分钟，炒熟，中间淋醋/加盐和葱花翻匀
+干煸豆角|2|25|家常菜 下饭|豆角 400 克、蒜 4 瓣、干辣椒 5 个、花椒 1 小勺、油 3 勺、生抽 1 勺、盐 适量|豆角掰成段，洗净后一定要擦干/多放点油，中火煸炒 10 分钟，煸到表皮起皱、完全熟透，盛出/炒香蒜末、干辣椒和花椒/倒回豆角，加生抽和盐炒 2 分钟
+清炒山药|2|15|家常菜 快手|山药 1 根、木耳 50 克、胡萝卜 半根、蒜 2 瓣、油 2 勺、盐 适量|山药去皮切片，泡在水里，处理时戴手套免得手痒/胡萝卜切片，木耳撕小朵，一起焯水 2 分钟/热油炒香蒜末，下所有食材炒 3 分钟/加盐翻匀
+胡萝卜炒肉丝|2|20|家常菜 快手|里脊肉 150 克、胡萝卜 2 根、蒜 2 瓣、油 2 勺、生抽 1 勺、淀粉 1 小勺、盐 适量|肉切丝，用生抽和淀粉抓匀，腌 10 分钟，胡萝卜切丝/热油炒肉丝，变色后盛出/下蒜末和胡萝卜丝炒 4 分钟到变软/倒回肉丝，加盐炒匀
+干锅花菜|2|25|家常菜 下饭|花菜 半颗、五花肉 100 克、蒜 4 瓣、干辣椒 4 个、油 1 勺、生抽 2 勺、蚝油 1 勺、盐 适量|花菜掰小朵，焯水 1 分钟，沥干/五花肉切片，煸炒 5 分钟到出油微黄/下蒜和干辣椒炒香/下花菜，加生抽和蚝油，中火炒 5 分钟到边缘微焦，加盐
+番茄花菜|2|20|家常菜 下饭|花菜 半颗、番茄 2 个、蒜 2 瓣、番茄酱 1 勺、油 2 勺、盐 适量|花菜掰小朵，焯水 2 分钟捞出/热油炒香蒜末，下番茄丁和番茄酱炒 3 分钟，炒出汁/下花菜和小半碗水，焖 4 分钟/加盐，收汁
+蚝油杏鲍菇|2|15|家常菜 快手 下饭|杏鲍菇 3 根、青椒 1 个、蒜 3 瓣、油 2 勺、蚝油 1 勺、生抽 1 勺|杏鲍菇切片，青椒切块/热油下杏鲍菇，中火煎炒 5 分钟到微黄/下蒜末炒香，加蚝油和生抽/下青椒再炒 1 分钟
+金针菇豆腐煲|2|20|家常菜 下饭|金针菇 1 把、豆腐 1 块、葱 1 根、蒜 2 瓣、油 2 勺、生抽 2 勺、蚝油 1 勺、糖 1 小勺|豆腐切片，煎到两面金黄/金针菇去根撕开，铺在锅底，上面放豆腐/蒜末、生抽、蚝油、糖加一碗水调匀倒入/盖盖中火煮 8 分钟，撒葱花
+南瓜小米粥|3|40|早餐|小米 80 克、南瓜 300 克、水 1200 毫升|小米淘洗一遍，南瓜去皮切小块/水烧开，下小米和南瓜/再次烧开后转小火，煮 30 分钟，中间多搅几次/煮到南瓜软烂、粥变稠
+皮蛋瘦肉粥|3|60|早餐|大米 100 克、里脊肉 150 克、皮蛋 2 个、姜 3 片、葱 1 根、水 1500 毫升、淀粉 1 小勺、盐 适量、香油 1 小勺|大米淘净，加水烧开，小火煮 40 分钟/肉切丝，用淀粉和少许盐抓匀，姜切丝，皮蛋切丁/粥煮稠后放姜丝和肉丝，搅散，再煮 5 分钟到肉熟透/放皮蛋煮 3 分钟，加盐和香油，撒葱花
+青菜瘦肉粥|3|50|早餐|大米 100 克、里脊肉 100 克、青菜 100 克、姜 2 片、水 1500 毫升、淀粉 1 小勺、盐 适量|大米淘净，加水烧开，小火煮 40 分钟/肉切丝，用淀粉和少许盐抓匀，青菜切碎/粥煮稠后放姜丝和肉丝，搅散煮 5 分钟到肉熟透/放青菜煮 1 分钟，加盐
+土豆焖饭|3|45|家常菜|大米 300 克、土豆 1 个、香肠 2 根、胡萝卜 半根、葱 1 根、油 1 勺、生抽 2 勺、盐 适量|大米淘净，土豆、胡萝卜切丁，香肠切片/热油炒香香肠，下土豆和胡萝卜炒 3 分钟，加生抽和盐/连同大米放进电饭锅，水比平时略少/正常煮熟，焖 10 分钟，撒葱花拌匀
+葱油拌面|1|20|快手 早餐|挂面 100 克、葱 6 根、油 3 勺、生抽 2 勺、老抽 半勺、糖 1 小勺|葱切段，和冷油一起下锅，小火慢炸 8 分钟，炸到焦黄/关火，加生抽、老抽和糖，利用余温搅匀/面条煮熟，沥干/淋上葱油拌匀
+青菜肉丝面|1|20|快手 早餐|面条 100 克、里脊肉 80 克、青菜 100 克、葱 1 根、油 1 勺、生抽 1 勺、盐 适量|肉切丝，用一半生抽抓匀/热油炒肉丝，炒到变色，加剩下的生抽和两碗半水烧开/下面条煮熟，出锅前 1 分钟放青菜/加盐，撒葱花
+番茄肉酱面|2|40|家常菜|意面 200 克、肉末 200 克、番茄 3 个、洋葱 半个、蒜 3 瓣、番茄酱 2 勺、油 2 勺、盐 适量、黑胡椒 适量|洋葱、蒜切末，番茄切丁/热油炒软洋葱和蒜，下肉末炒到变色/下番茄和番茄酱炒出汁，加半碗水，小火煮 20 分钟/加盐和黑胡椒/意面按包装时间煮熟，拌上肉酱
+鸡蛋饼|2|15|早餐 快手|面粉 100 克、鸡蛋 2 个、水 150 毫升、葱 2 根、油 1 勺、盐 适量|面粉、鸡蛋、水和盐搅成没有颗粒的稀糊，放葱花/平底锅刷薄油，舀一勺面糊转匀/小火煎 2 分钟，表面凝固后翻面/再煎 1 分钟，两面微黄就好
+西葫芦鸡蛋饼|2|20|早餐 快手|西葫芦 1 个、鸡蛋 2 个、面粉 80 克、油 2 勺、盐 适量|西葫芦擦丝，加盐腌 5 分钟，不用挤水/打入鸡蛋，加面粉搅成糊/平底锅热油，舀入面糊摊平/中小火每面煎 3 分钟，煎到金黄熟透
+韭菜盒子|3|50|早餐|面粉 300 克、韭菜 250 克、鸡蛋 3 个、虾皮 10 克、油 3 勺、香油 1 勺、盐 适量|面粉加约 170 毫升温水揉成面团，盖好醒 30 分钟/鸡蛋炒熟切碎放凉，韭菜洗净沥干切碎/韭菜先拌香油，再加鸡蛋、虾皮，包之前再加盐/面团分小份擀圆，包入馅料，捏紧边/少油小火煎，每面 4 分钟，煎到金黄熟透
+三明治|1|10|早餐 快手|吐司 2 片、鸡蛋 1 个、生菜 30 克、番茄 半个、火腿 2 片、沙拉酱 1 勺、油 1 小勺|热油把鸡蛋两面煎熟，火腿也煎一下/吐司烤到微黄/吐司抹沙拉酱，依次铺生菜、番茄片、火腿和鸡蛋/盖上另一片，对半切开
+红薯粥|3|45|早餐|大米 100 克、红薯 1 个、水 1300 毫升|大米淘净，红薯去皮切块/水烧开，下大米，小火煮 15 分钟/放红薯再煮 20 分钟，中间搅几次/煮到粥变稠、红薯软烂
+绿豆汤|4|50|甜品|绿豆 150 克、冰糖 40 克、水 1500 毫升|绿豆洗净，泡 1 小时更容易煮烂/加水大火烧开，转小火煮 35 分钟，煮到开花/放冰糖，搅到融化/放温或放凉了喝
+银耳红枣羹|4|90|甜品|银耳 15 克、红枣 8 颗、枸杞 10 克、冰糖 30 克、水 1500 毫升|银耳用冷水泡 1 小时，去掉黄根，撕成小碎片/加水大火烧开，转小火煮 60 分钟，煮出胶/放红枣和冰糖再煮 15 分钟/放枸杞煮 3 分钟`.split('\n').map(l=>{const [name,serv,min,tags,ing,steps]=l.split('|');return{name,serv:+serv,min:+min,tags:tags.split(' '),ing:ing.split('、'),steps:steps.split('/'),note:'',src:''}});
+// 冰箱里写的是统称时，也能用在具体的菜里，比如“猪肉”可以做青椒肉丝
+const PIG=['五花肉','里脊肉','猪肉馅','瘦肉'],GEN={猪肉:PIG,肉:PIG,瘦肉:['里脊肉','猪肉馅'],五花肉:['猪肉馅'],里脊:['里脊肉','猪肉馅'],牛肉:['牛腩','肥牛'],鸡肉:['鸡胸肉','鸡腿'],鸡胸:['鸡胸肉'],鸡:['鸡腿'],琵琶腿:['鸡腿'],鸡翅中:['鸡翅'],鸡中翅:['鸡翅'],鱼:['鲈鱼','鲫鱼','鱼片'],草鱼:['鲫鱼','鱼片'],龙利鱼:['鱼片'],巴沙鱼:['鱼片'],虾:['基围虾','大虾','虾仁'],大虾:['基围虾','虾仁'],基围虾:['大虾','虾仁'],鲜虾:['基围虾','大虾','虾仁'],蘑菇:['香菇'],口蘑:['蘑菇'],平菇:['蘑菇'],香菇:['蘑菇'],米:['大米','米饭'],大米:['米饭'],面条:['挂面'],挂面:['面条'],青菜:['小白菜','生菜'],小白菜:['青菜'],上海青:['青菜','小白菜'],油菜:['青菜','小白菜'],油麦菜:['生菜','青菜'],四季豆:['豆角'],豇豆:['豆角'],扁豆:['豆角'],豆腐:['嫩豆腐'],粉丝:['粉条'],粉条:['粉丝'],萝卜:['白萝卜'],面包:['吐司'],火腿肠:['火腿','香肠'],腊肠:['香肠'],豆干:['香干'],绿豆芽:['豆芽'],黄豆芽:['豆芽'],彩椒:['青椒'],尖椒:['青椒']};
+const canUse=n=>hasIng(n)||local.fridge.some(h=>GEN[canon(h)]?.includes(canon(n))),SIDE=/^(?:葱|姜|蒜|香菜|干辣椒|花椒|花椒粉|八角|黑胡椒|温水|豆瓣酱|番茄酱|辣椒油|蒸鱼豉油|沙拉酱|虾皮)$/;
+const plainName=n=>n.replace(/西红柿/g,'番茄').replace(/鸡蛋/g,'蛋').replace(/\s|炒|的/g,'');let bookN=8;
+// 主料缺得少的在前，同样多时用上家里东西多的在前；只对上葱姜蒜的不推荐
+function pick(){const mine=new Set(all.map(r=>plainName(r.name)));if(!local.fridge.length)return[];return BOOK.filter(x=>!mine.has(plainName(x.name))).map(x=>{const N=x.ing.map(ingName).filter(n=>!STAPLE.test(n)&&!SIDE.test(canon(n))),miss=x.ing.map(ingName).filter(n=>!canUse(n)),got=N.filter(canUse);return{x,miss,got,lack:N.length-got.length}}).filter(o=>o.got.length&&o.lack<=Math.max(1,o.got.length)).sort((a,b)=>a.lack-b.lack||b.got.length-a.got.length||a.miss.length-b.miss.length||a.x.min-b.x.min)}
+async function buyMiss(x){const L=x.ing.filter(l=>!canUse(ingName(l))),old=local.shop;if(L.length&&await edit(s=>L.reduce((s,l)=>put(s,l,x.name),s)))toast(`已把缺的 ${L.length} 样加入购物清单`,()=>edit(()=>old))}
+function drawPicks(){const P=pick();$('fr-book').innerHTML=P.length?`<h3>可以学着做</h3><p class="soft">内置的常见家常菜，你还没存过。点菜名看做法。</p>${P.slice(0,bookN).map(({x,miss,got})=>`<div class="can"><div><a href="#b-${encodeURIComponent(x.name)}">${esc(x.name)}</a><span class="soft">用上${esc(got.join('、'))}${miss.length?`，还差${esc(miss.join('、'))}`:'，材料都齐了'}</span></div>${miss.length?`<button data-bb="${esc(x.name)}">去买</button>`:''}</div>`).join('')}${P.length>bookN?`<button data-bm style="margin-top:14px">再看几道，还有 ${P.length-bookN} 道</button>`:''}`:''}
+function drawFridge(){drawPicks();const H=local.fridge,cnt=new Map;for(const r of all)for(const c of new Set(arr(r.ing).map(ingName).filter(Boolean).map(canon)))cnt.set(c,(cnt.get(c)||0)+1);
+ const own=new Map(cnt);for(const x of BOOK)for(const l of x.ing){const c=canon(ingName(l));if(!own.has(c)&&!/^(?:温水|花椒粉|黑胡椒)$/.test(c))cnt.set(c,(cnt.get(c)||0)+.001)}
  $('fr-st').checked=useSt();$('fr-none').hidden=!!H.length;$('fr-have').innerHTML=H.map(n=>`<button data-h="${esc(n)}" aria-pressed="true" aria-label="拿掉 ${esc(n)}">${esc(n)} ×</button>`).join('');
  const G=[...cnt].filter(([n])=>!H.some(h=>canon(h)===n)&&!(useSt()&&STAPLE.test(n))).sort((a,b)=>b[1]-a[1]).slice(0,40);$('fr-sug').hidden=!G.length;$('fr-all').innerHTML=G.map(([n])=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join('');
  const R=all.filter(r=>arr(r.ing).length).map(r=>{const N=r.ing.map(l=>[l,ingName(l)]),miss=N.filter(([,n])=>!hasIng(n)),got=N.some(([,n])=>n&&H.some(h=>sameIng(h,n)));return{r,miss,got}}).filter(x=>x.got||(!x.miss.length&&H.length)).sort((a,b)=>a.miss.length-b.miss.length||(b.r.at||0)-(a.r.at||0)).slice(0,60);
  const sec=(t,L)=>L.length?`<h3>${t}</h3>`+L.map(({r,miss})=>`<div class="can"><div><a href="#r-${esc(r.id)}">${esc(r.name)}</a>${miss.length?`<span class="soft">还差 ${miss.length} 样：${esc(miss.slice(0,6).map(m=>m[1]).join('、'))}${miss.length>6?'等':''}</span>`:''}</div>${miss.length?`<button data-buy="${esc(r.id)}">去买</button>`:''}</div>`).join(''):'';
- $('fr-res').innerHTML=sec('现在就能做',R.filter(x=>!x.miss.length))+sec('还差一两样',R.filter(x=>x.miss.length&&x.miss.length<3))+sec('差得多一些',R.filter(x=>x.miss.length>2))||(H.length?'<p class="soft" style="margin-top:24px">这些食材还没有对应的食谱。</p>':'')}
+ $('fr-res').innerHTML=sec('现在就能做',R.filter(x=>!x.miss.length))+sec('还差一两样',R.filter(x=>x.miss.length&&x.miss.length<3))+sec('差得多一些',R.filter(x=>x.miss.length>2))||(H.length?'<p class="soft" style="margin-top:24px">你存的食谱里，还没有用到这些食材的。</p>':'')}
 $('frf').onsubmit=async e=>{e.preventDefault();const t=$('fr-in').value.trim();if(!t)return;$('fr-in').value='';if(!await editFridge(L=>addFr(L,t.split(/[\s,，、;；]+/).map(ingName))))$('fr-in').value=t};
 $('fr-st').onchange=e=>{try{localStorage.setItem('nostaple',e.target.checked?'0':'1')}catch{}drawFridge()};
-$('fr').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.n)editFridge(L=>addFr(L,[d.n]));if(d.h)editFridge(L=>L.filter(x=>x!==d.h));
+$('fr').onclick=async e=>{if(e.target.closest('a[href^="#b-"]'))bookBack=true;const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('bm'in d){bookN+=8;return drawPicks()}if(d.bb)return buyMiss(BOOK.find(x=>x.name===d.bb));if(d.n)editFridge(L=>addFr(L,[d.n]));if(d.h)editFridge(L=>L.filter(x=>x!==d.h));
  if(d.buy){const r=all.find(r=>r.id===d.buy),L=arr(r?.ing).filter(l=>!hasIng(ingName(l))),old=local.shop;if(L.length&&await edit(s=>L.reduce((s,x)=>put(s,x,r.name),s)))toast(`已把缺的 ${L.length} 样加入购物清单`,()=>edit(()=>old))}};
 $('s-fr').onclick=async()=>{const D=local.shop.filter(x=>x.done),N=D.map(x=>ingName(x.text)).filter(Boolean),ids=D.map(x=>x.id),old=local.fridge;if(await editFridge(L=>addFr(L,N))&&await edit(s=>s.filter(x=>!ids.includes(x.id))))toast(`${D.length} 样已放进冰箱`,async()=>{await editFridge(()=>old);await edit(s=>[...D,...s])})};
 // 做菜记录：cooked 存每次的时间，logs 存同一时间的评分、文字和照片
@@ -529,14 +656,14 @@ function openForm(r){if(formFor===location.hash)return;formFor=location.hash;$('
  const ids=arr((dirty&&d.sp)||r?.spics);lost.clear();spT=$('f-steps').value.split('\n');sp=spT.map((t,i)=>cell(ids[i],bare(t)));$('spd').open=sp.some(c=>c.p);drawSp();if(dirty)toast('已恢复上次没保存的内容')}
 const cur=()=>all?.find(r=>r.id===location.hash.replace(/^#log-(.+)-\d+$/,'$1').replace(/^#(r|edit|c)-/,''));
 let last;
-function route(){if(!all)return;let h=location.hash;const pk=h==='#week-pick';if(pk&&!target&&!$('picker').open)return swap('#week');if(pk)h='#week';const wv=h==='#week',gv=h.startsWith('#s-');
+function route(){if(!all)return;let h=location.hash;const pk=h==='#week-pick';if(pk&&!target&&!$('picker').open)return swap('#week');if(pk)h='#week';const wv=h==='#week',bv=h.startsWith('#b-'),gv=bv||h.startsWith('#s-');
  if(pk&&!$('picker').open){$('p-t').textContent=target.label;$('p-q').value='';drawPick();$('picker').showModal()}else if(!pk&&$('picker').open)$('picker').close();
  const f=h==='#new'||h.startsWith('#edit-'),r=cur();
  if(!f)formFor=null;
  const miss=(h.startsWith('#r-')||h.startsWith('#edit-')||h.startsWith('#c-'))&&!r,fv=h==='#fridge',lv=h.startsWith('#log-');if(lv&&!leaving&&!(r&&arr(r.cooked).includes(logT())))return swap(r?'#r-'+r.id:'');const ck=h.startsWith('#c-')&&!!r;$('cook').hidden=!ck;document.body.classList.toggle('ck',ck);cooking=ck;
  $('msg').hidden=true;$('form').hidden=!f||miss;$('one').hidden=!(h.startsWith('#r-')&&r);const sh=h==='#shop';$('shop').hidden=!sh;$('list').hidden=!$('form').hidden||!$('one').hidden||sh||wv||gv||ck||fv||lv;$('fr').hidden=!fv;$('log').hidden=!lv;if(!lv)logFor='';$('wk').hidden=!wv;$('got').hidden=!gv;if(!gv)gotKey='';if(!h.startsWith('#r-'))planFor=shareFor='';
  document.body.classList.toggle('ed',!$('form').hidden);$('add').hidden=f||sh||wv||gv||fv||lv;$('nav').hidden=!$('form').hidden||lv;const c=local.shop.filter(x=>!x.done).length;$('cnt').textContent=c;$('cnt').hidden=!c;
- for(const [i,on] of [['n-list',!sh&&!wv&&!fv],['n-fr',fv],['n-week',wv],['n-shop',sh]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
+ for(const [i,on] of [['n-list',!sh&&!wv&&!fv&&!bv],['n-fr',fv||bv],['n-week',wv],['n-shop',sh]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
  if(!$('form').hidden){openForm(r);$('find').hidden=true}else if(!$('one').hidden){drawOne(r);$('find').hidden=true}else if(fv){drawFridge();$('find').hidden=true}else if(lv){drawLog(r);$('find').hidden=true}else if(ck){drawCook(r);$('find').hidden=true}else if(gv){drawGot(h);$('find').hidden=true}else if(wv){drawWeek();$('find').hidden=true}else if(sh){drawShop();$('find').hidden=true}else drawList();
  awake(needOn());
  if(last!==h){last=h;scrollTo(0,0)}}
