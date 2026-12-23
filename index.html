@@ -15,7 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-x:clip;overflow-wrap:anywhere}
 header,main{padding-inline:max(16px,calc((100vw - 1160px)/2))}
 header{background:var(--red);color:#fff;padding-block:22px}
-main{padding-block:22px 90px}
+main{padding-block:22px calc(90px + var(--tb,0px))}
 h1,h2,h3{font-family:var(--d);font-weight:400;line-height:1.1;margin:0}
 h1{font-size:clamp(34px,6vw,48px)}h2{font-size:clamp(34px,6vw,50px)}h3{font-size:25px;margin-bottom:10px}
 p{margin:0}.soft{color:var(--soft);font-size:14px}
@@ -68,7 +68,11 @@ form{max-width:760px;display:grid;gap:18px}form label.f{display:grid;gap:6px;fon
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 #prev{width:180px;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
-#toast{position:fixed;inset:auto 16px 20px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#2b1410;color:#fff;border-radius:10px;padding:10px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 0 0 1px #ffffff30}
+li.t label{border:0;padding-bottom:6px!important}.tb{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 14px 36px;border-bottom:1px solid var(--line)}.own{margin-top:16px}.own input{width:84px}
+#tm{position:fixed;inset:auto 0 0;background:#2b1410;color:#fff;max-height:46%;overflow-y:auto;padding:4px max(16px,calc((100vw - 1160px)/2)) 8px;border-top:1px solid #ffffff30}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff25}.tr a,.tr small{color:#f1d9cf;font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tr b{font-size:27px;line-height:1.15;font-variant-numeric:tabular-nums}
+.tr button{background:#4a2b24;border:0;color:#fff;padding:0 11px;font-size:15px}.tr.done{background:var(--egg);color:#2b1410;margin-inline:-16px;padding-inline:16px}.tr.done a,.tr.done small{color:#2b1410}.tr.done b{font-size:21px}.tr.done button{background:#2b1410}#tm p{font-size:13px;color:#f1d9cf;margin-top:6px}body.ed .tr:not(.done),body.ed #tm p{display:none}
+#toast{position:fixed;inset:auto 16px calc(20px + var(--tb,0px));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#2b1410;color:#fff;border-radius:10px;padding:10px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 0 0 1px #ffffff30}
 #toast button{background:none;border:0;color:var(--egg);padding:4px 8px;flex:none}
 #ios{background:var(--egg);color:#2b1410;border-radius:12px;padding:14px 16px;margin-bottom:18px}
 #bak{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;display:grid;gap:12px}
@@ -122,6 +126,7 @@ form{max-width:760px;display:grid;gap:18px}form label.f{display:grid;gap:6px;fon
   <div class="row"><button class="go" id="save">保存食谱</button><button type="button" id="cancel">取消</button></div>
  </form>
 </main>
+<section id="tm" aria-label="计时" hidden></section>
 <div id="toast" role="status" hidden><span></span><button hidden>撤销</button></div>
 <script>
 // 本机存储：食谱和照片都放在浏览器的 IndexedDB 里，不联网、不登录
@@ -175,14 +180,14 @@ function shown(){const w=$('q').value.trim().toLowerCase().split(/\s+/).filter(B
  .sort((a,b)=>(s==='most'?arr(b.cooked).length-arr(a.cooked).length:s==='fast'?(a.min||1e9)-(b.min||1e9):0)||(b.at||0)-(a.at||0))}
 
 function drawOne(r){const base=+r.serv||0,now=serv[r.id]||base,k=base?now/base:1,T=ticks[r.id]??=new Set,c=arr(r.cooked);
- const box=(key,h)=>`<li><label><input type="checkbox" id="${key}" ${T.has(key)?'checked':''}>${h}</label></li>`;
+ const box=(key,h,x='')=>`<li${x?' class="t"':''}><label><input type="checkbox" id="${key}" ${T.has(key)?'checked':''}>${h}</label>${x}</li>`;
  $('one').innerHTML=`<a href="#">返回全部食谱</a><div class="top">${face(r)}<div><h2>${esc(r.name)}</h2>
  <p class="soft" style="margin-top:10px">${[r.min&&esc(r.min)+' 分钟',...arr(r.tags).map(esc)].filter(Boolean).join('，')}</p>
  <p style="margin-top:6px">${c.length?`做过 ${c.length} 次，上次是 ${day(c[c.length-1])}`:'还没做过'}</p>
  <div class="row"><button class="go" data-a="cook">今天做了</button><button data-a="fav" aria-pressed="${!!r.fav}">${r.fav?'已收藏':'收藏'}</button><button data-a="edit">编辑</button><button data-a="plan" aria-expanded="${planFor===r.id}">排进菜单</button><button data-a="share" aria-expanded="${shareFor===r.id}">分享</button><button data-a="del">删除</button></div>${planFor===r.id?`<div class="row plan"><select id="pl-day" aria-label="哪天">${[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(i=>{const d=dayAt(i);return `<option value="${key(d)}">${i?'':'今天，'}${wd(d)} ${md(d)}</option>`}).join('')}</select><select id="pl-meal" aria-label="哪一餐">${MEAL.map((m,i)=>`<option value="${i}" ${i===2?'selected':''}>${m}</option>`).join('')}</select><button class="go" data-a="planok">排上</button></div>`:''}${shareFor===r.id?`<div class="share"><img id="sh-img" alt="分享图片预览" hidden><p class="soft" id="sh-wait">正在做图片…</p>${r.note?`<label class="row"><input type="checkbox" id="sh-note" ${shareNote?'checked':''}>带上心得</label>`:''}<div class="row"><button class="go" data-a="shimg">分享图片</button><button data-a="shtxt">分享文字和链接</button><button data-a="copy">复制文字</button></div><p class="soft">链接里不带照片。对方打开链接，就能把这道菜存进自己的食谱本。</p></div>`:''}</div></div>
  <div class="cols"><section class="ing"><h3>食材</h3>${base?`<div class="row serv"><button data-a="less" aria-label="减少一人份" ${now<2?'disabled':''}>−</button><b>${now} 人份</b><button data-a="more" aria-label="增加一人份">+</button></div>${k!==1?`<p class="soft">已从 ${base} 人份换算，没写数字的用量请自己调整。</p>`:''}`:''}
  <ul>${arr(r.ing).map((x,i)=>box('i'+i,`<span>${esc(scale(x,k))}</span>`)).join('')||'<li class="soft">还没写食材</li>'}</ul>${arr(r.ing).length?'<div class="row" style="margin-top:16px"><button data-a="shop">加入购物清单</button></div><p class="soft" style="margin-top:8px">家里已有的先勾上，就不会加进去。</p>':''}</section>
- <section><h3>步骤</h3><ol>${arr(r.steps).map((x,i)=>box('s'+i,`<i>${i+1}</i><span>${esc(x)}</span>`)).join('')||'<li class="soft">还没写步骤</li>'}</ol>
+ <section><h3>步骤</h3><ol>${arr(r.steps).map((x,i)=>box('s'+i,`<i>${i+1}</i><span>${esc(x)}</span>`,timesIn(x).map(n=>`<button data-a="timer" data-s="${n}" data-l="第 ${i+1} 步">计时 ${dur(n)}</button>`).join('').replace(/^(.+)$/,'<div class="tb">$1</div>'))).join('')||'<li class="soft">还没写步骤</li>'}</ol><div class="row own"><label for="tm-min">自己设</label><input id="tm-min" type="number" inputmode="decimal" min="0.1" max="1440" step="any" placeholder="10"><span>分钟</span><button data-a="mytimer">开始计时</button></div>
  ${r.note?`<div class="note"><h3>心得</h3><p class="pre">${esc(r.note)}</p></div>`:''}${r.src?`<p class="note soft">来源：${/^https?:\/\//.test(r.src)?`<a href="${esc(r.src)}" target="_blank" rel="noopener">${esc(r.src)}</a>`:esc(r.src)}</p>`:''}</section></div>`;if(shareFor===r.id)showShare(r)}
 
 const vals=()=>Object.fromEntries(F.map(k=>[k,$('f-'+k).value]));
@@ -277,6 +282,41 @@ async function paint(x,r){const Wd=1080,P=72,DF='"ZCOOL XiaoWei","Songti SC","No
   y+=56;if(on){g.fillStyle='#c8321f';g.fillRect(0,y,Wd,96);g.fillStyle='#fff';g.font=`44px ${DF}`;g.fillText('我的食谱',P,y+63)}y+=96;return y};
  const h=Math.ceil(run(false)),k=Math.min(1,14000/h);c.width=Math.round(Wd*k);c.height=Math.round(h*k);g=c.getContext('2d');g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,Wd,h);run(true);
  return new Promise((a,z)=>c.toBlob(b=>b?a(b):z(Error('blob')),'image/jpeg',.9))}
+// 做菜计时：只存结束时刻，页面被暂停也不会走慢
+const CN='一二三四五六七八九',cn=t=>{if(t==='半')return .5;if(t.includes('/')){const [a,b]=t.split('/');return a/b}if(/^[\d.]+$/.test(t))return +t;t=t.replace(/两/g,'二');
+ if(!/[十百]/.test(t))return CN.indexOf(t[0])+1;let n=0,h=/^(.?)百(.*)$/.exec(t);if(h){n=(h[1]?CN.indexOf(h[1])+1:1)*100;t=h[2]}const m=/^(.?)十(.?)$/.exec(t);return n+(m?(m[1]?CN.indexOf(m[1])+1:1)*10+(m[2]?CN.indexOf(m[2])+1:0):t?CN.indexOf(t[0])+1:0)};
+function timesIn(s){const N='(\\d+/\\d+|\\d+(?:\\.\\d+)?|[一二两三四五六七八九十百]+|半)',R=new RegExp(N+'(?:\\s*[-~～–—到至]\\s*'+N+')?\\s*[来多几]?\\s*个?\\s*(半)?\\s*(小时|钟头|分钟|分半钟?|秒|刻钟)(半)?','g'),out=[];let m,end=-9,big=0;
+ while(m=R.exec(s)){const u={小时:3600,钟头:3600,分钟:60,秒:1,刻钟:900}[m[4]]||60,n=(cn(m[1])+(m[3]||m[5]||m[4][1]==='半'?.5:0))*u;
+  if(m.index-end<=1&&u<big&&(m.index===end||s[end]===' '))out[out.length-1]+=n;else out.push(n);end=R.lastIndex;big=u}
+ return [...new Set(out.map(Math.round))].filter(n=>n>=5&&n<=86400).slice(0,3)}
+const dur=n=>[[3600,'小时'],[60,'分钟'],[1,'秒']].map(([u,w])=>{const k=Math.floor(n/u);n%=u;return k?k+' '+w:''}).filter(Boolean).join(' ');
+const clock=n=>{n=Math.max(0,Math.ceil(n));const h=Math.floor(n/3600);return(h?h+':':'')+pad(Math.floor(n/60)%60)+':'+pad(n%60)};
+let T=[],tick=0,ac=null,beep=0,lock=null;const readT=()=>{try{T=arr(JSON.parse(localStorage.getItem('timers'))).filter(t=>t&&Number.isInteger(t.id)&&['run','pause','done'].includes(t.st))}catch{T=[]}};
+const saveT=()=>{try{localStorage.setItem('timers',JSON.stringify(T))}catch{}drawT()};
+const alarmOn=t=>window.App?.setAlarm?.(t.id,String(t.end),'时间到：'+t.name+' '+t.label),alarmOff=t=>window.App?.cancelAlarm?.(t.id);
+const native=()=>!!window.App?.canNotify?.();
+function startTimer(r,label,sec){try{ac??=new(window.AudioContext||window.webkitAudioContext);ac.resume()}catch{}
+ let id=Date.now()%1e9;while(T.some(t=>t.id===id))id++;
+ const t={id,rid:r.id,name:r.name,label,end:Date.now()+sec*1e3,left:0,st:'run'};T=[...T,t];alarmOn(t);saveT();toast(`开始计时 ${dur(sec)}`)}
+function drawT(){const B=$('tm'),run=T.some(t=>t.st==='run');B.hidden=!T.length;
+ B.innerHTML=[...T].sort((a,b)=>(b.st==='done')-(a.st==='done')).map(t=>{const d=t.st==='done',b=(k,l,x='')=>`<button data-t="${t.id}" data-k="${k}"${x}>${l}</button>`;return `<div class="tr ${d?'done':''}"><div><a href="#r-${esc(t.rid)}">${esc(t.name)} ${esc(t.label)}</a><b id="t-${t.id}">${d?'时间到':clock(t.st==='run'?(t.end-Date.now())/1e3:t.left)}</b></div>${b('add','加 1 分')}${d?b('x','知道了'):b(t.st==='run'?'pause':'go',t.st==='run'?'暂停':'继续')+b('x','×',' aria-label="取消计时"')}</div>`}).join('')+(run&&!native()?`<p>${window.App?'没有通知权限，离开 App 后不会响。可以在手机设置里打开。':'要停在这个页面才会响，锁屏或切到别的 App 都不会响。'}</p>`:'');
+ document.body.style.setProperty('--tb',(T.length?B.offsetHeight:0)+'px');
+ clearInterval(tick);if(run)tick=setInterval(tickT,250);awake(run);if(!T.some(t=>t.st==='done'))hush()}
+function tickT(){let ring=false,ch=false;const now=Date.now();for(const t of T)if(t.st==='run'){if(t.end<=now){t.st='done';ch=true;if(now-t.end<6e4)ring=true}else{const e=$('t-'+t.id),c=clock((t.end-now)/1e3);if(e&&e.textContent!==c)e.textContent=c}}
+ if(ch){saveT();if(ring&&!native())ringNow()}}
+async function awake(on){if(window.App){App.keepOn?.(on);return}try{if(on&&!lock&&!document.hidden){lock='wait';lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null);if(!T.some(t=>t.st==='run'))lock.release()}else if(!on&&lock?.release)lock.release()}catch{lock=null}}
+function ringNow(){hush();let n=0;const go=()=>{if(n++>=30)return hush();try{navigator.vibrate?.([300,150,300])}catch{}try{if(!ac)return;ac.resume();for(const d of [0,.2,.4]){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=1046;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.18)}}catch{}};
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}go();beep=setInterval(go,1000)}
+function hush(){if(!beep)return;clearInterval(beep);beep=0;try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch{}}
+$('tm').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const t=T.find(t=>t.id===+b.dataset.t),k=b.dataset.k,now=Date.now();if(!t)return;alarmOff(t);
+ if(k==='x')T=T.filter(x=>x!==t);
+ if(k==='pause'){t.left=Math.max(1,(t.end-now)/1e3);t.st='pause'}
+ if(k==='go'){t.end=now+t.left*1e3;t.st='run'}
+ if(k==='add'){if(t.st==='pause')t.left+=60;else{t.end=(t.st==='done'?now:t.end)+6e4;t.st='run'}}
+ if(t.st==='run'&&k!=='x')alarmOn(t);saveT()};
+window.onNotify=drawT;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T.length){tickT();drawT()}});
+addEventListener('storage',e=>{if(e.key==='timers'){readT();drawT()}});
 let formFor=null;
 function openForm(r){if(formFor===location.hash)return;formFor=location.hash;$('err').textContent='';$('ft').textContent=r?'编辑食谱':'添加食谱';$('paste').value='';$('pastel').hidden=!!r;$('cancel').textContent='取消';
  const d=draft?.for===location.hash?draft:store.get();dirty=d?.for===location.hash;
@@ -290,7 +330,7 @@ function route(){if(!all)return;let h=location.hash;const pk=h==='#week-pick';if
  if(!f)formFor=null;
  const miss=(h.startsWith('#r-')||h.startsWith('#edit-'))&&!r;
  $('msg').hidden=true;$('form').hidden=!f||miss;$('one').hidden=!(h.startsWith('#r-')&&r);const sh=h==='#shop';$('shop').hidden=!sh;$('list').hidden=!$('form').hidden||!$('one').hidden||sh||wv||gv;$('wk').hidden=!wv;$('got').hidden=!gv;if(!gv)gotKey='';if(!h.startsWith('#r-'))planFor=shareFor='';
- $('add').hidden=f||sh||wv||gv;$('nav').hidden=!$('form').hidden;const c=local.shop.filter(x=>!x.done).length;$('cnt').textContent=c;$('cnt').hidden=!c;
+ document.body.classList.toggle('ed',!$('form').hidden);$('add').hidden=f||sh||wv||gv;$('nav').hidden=!$('form').hidden;const c=local.shop.filter(x=>!x.done).length;$('cnt').textContent=c;$('cnt').hidden=!c;
  for(const [i,on] of [['n-list',!sh&&!wv],['n-week',wv],['n-shop',sh]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
  if(!$('form').hidden){openForm(r);$('find').hidden=true}else if(!$('one').hidden){drawOne(r);$('find').hidden=true}else if(gv){drawGot(h);$('find').hidden=true}else if(wv){drawWeek();$('find').hidden=true}else if(sh){drawShop();$('find').hidden=true}else drawList();
  if(last!==h){last=h;scrollTo(0,0)}}
@@ -310,6 +350,8 @@ $('one').onclick=async e=>{const b=e.target.closest('[data-a]'),r=cur();if(!b||!
  if(a==='planok'){const S=$('pl-day'),M=$('pl-meal'),x=entry(S.value,+M.value,r),t=S.selectedOptions[0].text+M.selectedOptions[0].text;b.disabled=true;planFor='';if(await editPlan(P=>[...P,x]))toast(`已排到${t}`,()=>editPlan(P=>P.filter(y=>y.id!==x.id)));else planFor=r.id;drawOne(r)}
  if(a==='shop'){const k=+r.serv?(serv[r.id]||+r.serv)/r.serv:1,L=arr(r.ing).filter((x,i)=>!ticks[r.id]?.has('i'+i)).map(x=>scale(x,k));if(!L.length)return toast('食材都勾上了，没有要买的');
   const old=local.shop;b.disabled=true;if(await edit(s=>L.reduce((s,x)=>put(s,x,r.name),s)))toast(`已加入 ${L.length} 样食材`,()=>edit(()=>old));b.disabled=false}
+ if(a==='timer')startTimer(r,b.dataset.l,+b.dataset.s);
+ if(a==='mytimer'){const n=Math.round(+$('tm-min').value*60);if(!(n>=5&&n<=86400))return toast('请先写上几分钟');startTimer(r,dur(n),n);$('tm-min').value=''}
  if(a==='share'){shareFor=shareFor===r.id?'':r.id;planFor='';drawOne(r)}
  if(a==='shimg'){const f=shot.key===shotKey(r)&&shot.file;if(!f)return toast('图片还没做好，稍等一下');
   if(window.App)App.shareImage(shot.b64);
@@ -375,6 +417,7 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  }catch{toast('没能恢复，请确认选的是食谱备份文件')}};
 db={doc:q=>{const id=q.split('/')[1];return{set:v=>local.set(id,v),update:v=>local.update(id,v),delete:()=>local.del(id)}}};
 assets={upload:async b=>({id:await local.addPic(b)}),delete:id=>local.delPic(id)};
+readT();drawT();
 bakText();
 $('ios').hidden=!!window.App||alone||!(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
 local.open(rs=>{all=rs;if(!formFor||$('form').hidden)route()}).catch(()=>{$('add').disabled=true;$('msg').textContent='这个浏览器不允许保存数据，可能是开了无痕模式。请换普通窗口打开。'});
