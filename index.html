@@ -39,6 +39,8 @@ a{color:var(--link)}
 dialog{border:0;border-radius:14px;padding:18px;width:min(460px,calc(100% - 32px));max-height:80%;background:var(--bg);color:var(--ink)}dialog[open]{display:flex;flex-direction:column;gap:12px}dialog::backdrop{background:#2b1410a0}
 #p-list{overflow-y:auto;display:grid}#p-list button{border:0;border-bottom:1px solid var(--line);border-radius:0;justify-content:flex-start;text-align:start;min-height:50px;padding-inline:4px}
 .plan{background:var(--pan);border-radius:10px;padding:12px}.plan select{width:auto;flex:1}#pl-day{flex:1 1 100%}#p-t{outline:0}
+.share{margin-top:14px;background:var(--pan);border-radius:10px;padding:14px;display:grid;gap:12px}.share .row{margin:0!important}.share img{display:block;max-width:100%;max-height:340px;border-radius:8px;margin:auto;border:1px solid var(--line)}.share input{width:22px;height:22px;min-height:0;accent-color:#c8321f}
+#got{max-width:760px}#got h3{margin-top:26px}#got li{border-bottom:1px solid var(--line);padding:10px 0}#got .plan{margin-top:20px}#got .row{margin-top:18px}
 #find{margin-top:12px}#q{flex:1 1 180px;border:0}#sort{width:auto;border:0}
 #tags{flex-wrap:nowrap;overflow-x:auto;margin-bottom:18px;padding:4px}#tags button{flex:none}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:22px 18px}
@@ -89,6 +91,7 @@ form{max-width:760px;display:grid;gap:18px}form label.f{display:grid;gap:6px;fon
   <footer id="bak"><p class="soft" id="bakt"></p><div class="row"><button id="exp">备份食谱</button><label class="file"><span>从备份恢复</span><input id="imp" type="file" accept=".json,application/json"></label></div></footer>
  </section>
  <section id="one" hidden></section>
+ <section id="got" hidden></section>
  <section id="wk" hidden>
   <h2 id="wk-t"></h2>
   <div class="row"><button id="wk-prev">前 7 天</button><button id="wk-now">回到今天</button><button id="wk-next">后 7 天</button></div>
@@ -106,6 +109,7 @@ form{max-width:760px;display:grid;gap:18px}form label.f{display:grid;gap:6px;fon
  </section>
  <form id="form" hidden novalidate>
   <h2 id="ft">添加食谱</h2>
+  <label class="f" id="pastel">收到别人分享的？<input id="paste" placeholder="把链接或整段文字粘贴到这里" autocomplete="off"></label>
   <label class="f">菜名<input id="f-name" maxlength="80" autocomplete="off"></label>
   <div class="row"><img id="prev" alt="照片预览" hidden><label class="file" id="pick"><span id="pt">选择照片</span><input id="photo" type="file" accept="image/*"></label><button type="button" id="unpic" hidden>移除照片</button></div>
   <div class="two"><label class="f">几人份<input id="f-serv" type="number" inputmode="numeric" min="1" max="99"></label><label class="f">用时（分钟）<input id="f-min" type="number" inputmode="numeric" min="1"></label></div>
@@ -142,6 +146,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const F=['name','serv','min','ing','steps','tags','note','src'],PRE=['家常菜','快手','下饭','汤羹','早餐','凉菜','烘焙','甜品'];
 const COL=['#c8321f','#d97a00','#6d3b7d','#3f7f35','#7a4526','#b03a5b'];
 let db,assets,all=null,tag='',serv={},ticks={},draft=null,dirty=false,busy=false,pic='',tm,undoEnd;
+const alone=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const store={get(){try{return JSON.parse(localStorage.getItem('draft'))}catch{return null}},set(v){try{v?localStorage.setItem('draft',JSON.stringify(v)):localStorage.removeItem('draft')}catch{}}};
 const lines=(s,re)=>s.split('\n').map(x=>x.replace(re,'').trim()).filter(Boolean);
 const tagsOf=s=>[...new Set(s.split(/[\s,，、]+/).filter(Boolean))];
@@ -174,11 +179,11 @@ function drawOne(r){const base=+r.serv||0,now=serv[r.id]||base,k=base?now/base:1
  $('one').innerHTML=`<a href="#">返回全部食谱</a><div class="top">${face(r)}<div><h2>${esc(r.name)}</h2>
  <p class="soft" style="margin-top:10px">${[r.min&&esc(r.min)+' 分钟',...arr(r.tags).map(esc)].filter(Boolean).join('，')}</p>
  <p style="margin-top:6px">${c.length?`做过 ${c.length} 次，上次是 ${day(c[c.length-1])}`:'还没做过'}</p>
- <div class="row"><button class="go" data-a="cook">今天做了</button><button data-a="fav" aria-pressed="${!!r.fav}">${r.fav?'已收藏':'收藏'}</button><button data-a="edit">编辑</button><button data-a="plan" aria-expanded="${planFor===r.id}">排进菜单</button><button data-a="copy">复制</button><button data-a="del">删除</button></div>${planFor===r.id?`<div class="row plan"><select id="pl-day" aria-label="哪天">${[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(i=>{const d=dayAt(i);return `<option value="${key(d)}">${i?'':'今天，'}${wd(d)} ${md(d)}</option>`}).join('')}</select><select id="pl-meal" aria-label="哪一餐">${MEAL.map((m,i)=>`<option value="${i}" ${i===2?'selected':''}>${m}</option>`).join('')}</select><button class="go" data-a="planok">排上</button></div>`:''}</div></div>
+ <div class="row"><button class="go" data-a="cook">今天做了</button><button data-a="fav" aria-pressed="${!!r.fav}">${r.fav?'已收藏':'收藏'}</button><button data-a="edit">编辑</button><button data-a="plan" aria-expanded="${planFor===r.id}">排进菜单</button><button data-a="share" aria-expanded="${shareFor===r.id}">分享</button><button data-a="del">删除</button></div>${planFor===r.id?`<div class="row plan"><select id="pl-day" aria-label="哪天">${[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(i=>{const d=dayAt(i);return `<option value="${key(d)}">${i?'':'今天，'}${wd(d)} ${md(d)}</option>`}).join('')}</select><select id="pl-meal" aria-label="哪一餐">${MEAL.map((m,i)=>`<option value="${i}" ${i===2?'selected':''}>${m}</option>`).join('')}</select><button class="go" data-a="planok">排上</button></div>`:''}${shareFor===r.id?`<div class="share"><img id="sh-img" alt="分享图片预览" hidden><p class="soft" id="sh-wait">正在做图片…</p>${r.note?`<label class="row"><input type="checkbox" id="sh-note" ${shareNote?'checked':''}>带上心得</label>`:''}<div class="row"><button class="go" data-a="shimg">分享图片</button><button data-a="shtxt">分享文字和链接</button><button data-a="copy">复制文字</button></div><p class="soft">链接里不带照片。对方打开链接，就能把这道菜存进自己的食谱本。</p></div>`:''}</div></div>
  <div class="cols"><section class="ing"><h3>食材</h3>${base?`<div class="row serv"><button data-a="less" aria-label="减少一人份" ${now<2?'disabled':''}>−</button><b>${now} 人份</b><button data-a="more" aria-label="增加一人份">+</button></div>${k!==1?`<p class="soft">已从 ${base} 人份换算，没写数字的用量请自己调整。</p>`:''}`:''}
  <ul>${arr(r.ing).map((x,i)=>box('i'+i,`<span>${esc(scale(x,k))}</span>`)).join('')||'<li class="soft">还没写食材</li>'}</ul>${arr(r.ing).length?'<div class="row" style="margin-top:16px"><button data-a="shop">加入购物清单</button></div><p class="soft" style="margin-top:8px">家里已有的先勾上，就不会加进去。</p>':''}</section>
  <section><h3>步骤</h3><ol>${arr(r.steps).map((x,i)=>box('s'+i,`<i>${i+1}</i><span>${esc(x)}</span>`)).join('')||'<li class="soft">还没写步骤</li>'}</ol>
- ${r.note?`<div class="note"><h3>心得</h3><p class="pre">${esc(r.note)}</p></div>`:''}${r.src?`<p class="note soft">来源：${/^https?:\/\//.test(r.src)?`<a href="${esc(r.src)}" target="_blank" rel="noopener">${esc(r.src)}</a>`:esc(r.src)}</p>`:''}</section></div>`}
+ ${r.note?`<div class="note"><h3>心得</h3><p class="pre">${esc(r.note)}</p></div>`:''}${r.src?`<p class="note soft">来源：${/^https?:\/\//.test(r.src)?`<a href="${esc(r.src)}" target="_blank" rel="noopener">${esc(r.src)}</a>`:esc(r.src)}</p>`:''}</section></div>`;if(shareFor===r.id)showShare(r)}
 
 const vals=()=>Object.fromEntries(F.map(k=>[k,$('f-'+k).value]));
 function showPic(){const u=blob(pic);$('prev').hidden=$('unpic').hidden=!u;if(u)$('prev').src=u;$('pt').textContent=u?'换一张照片':'选择照片';$('pick').hidden=!assets}
@@ -230,22 +235,64 @@ $('wk-rand').onclick=async()=>{const days=week().map(key),D=days.filter(d=>!at(d
  if(await editPlan(P=>[...P,...X]))toast(`排好了 ${X.length} 天的晚餐`,()=>editPlan(P=>P.filter(x=>!ids.includes(x.id))))};
 $('wk-copy').onclick=async()=>{const L=week().map(d=>{const m=MEAL.map((m,i)=>{const x=at(key(d),i);return x.length?`${m}：${x.map(nameOf).join('、')}`:''}).filter(Boolean);return m.length?`${wd(d)} ${md(d)}\n${m.join('\n')}`:''}).filter(Boolean);if(!L.length)return toast('这几天还没排菜');try{await copyText(L.join('\n\n'));toast('菜单已复制，可以发给家人')}catch{toast('浏览器不允许复制')}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&all&&!$('wk').hidden)drawWeek()});
+// 分享：图片在本机画；链接把整道菜压缩后放在 # 后面，不经过任何服务器
+const SITE=location.protocol==='https:'&&!window.App?location.origin+location.pathname:'https://wujudong24-a11y.github.io/my-recipes/';
+let shareFor='',shareNote=true,shot={};
+const shared=r=>{const b=+r.serv||0,n=serv[r.id]||b;return{name:r.name,serv:n,min:r.min||0,ing:arr(r.ing).map(x=>scale(x,b?n/b:1)),steps:arr(r.steps),tags:arr(r.tags),note:shareNote?r.note||'':'',src:r.src||''}};
+const words=x=>[x.name+(x.serv?`（${x.serv} 人份）`:''),...(x.ing.length?['','食材',...x.ing]:[]),...(x.steps.length?['','步骤',...x.steps.map((t,i)=>i+1+'. '+t)]:[]),...(x.note?['','心得',x.note]:[])].join('\n');
+const pipe=async(b,T)=>{const R=new Blob([b]).stream().pipeThrough(T).getReader(),out=[];let n=0;for(;;){const{done,value}=await R.read();if(done)break;if((n+=value.length)>3e5)throw Error('too big');out.push(value)}return new Uint8Array(await new Blob(out).arrayBuffer())};
+async function linkOf(x){let b=new TextEncoder().encode(JSON.stringify([x.name,x.serv,x.min,x.ing,x.steps,x.tags,x.note,x.src])),k='u';try{b=await pipe(b,new CompressionStream('deflate-raw'));k='z'}catch{}
+ return SITE+'#s-'+k+btoa(Array.from(b,c=>String.fromCharCode(c)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function readLink(h){let b=Uint8Array.from(atob(h.slice(4).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));if(h[3]==='z')b=await pipe(b,new DecompressionStream('deflate-raw'));
+ const j=JSON.parse(new TextDecoder().decode(b)),S=(v,n)=>(typeof v==='string'?v:'').slice(0,n),A=(v,n)=>arr(v).slice(0,200).map(x=>S(x,n)).filter(Boolean),N=v=>Math.min(9999,Math.max(0,Math.round(+v)||0));
+ if(!Array.isArray(j)||!S(j[0],80).trim())throw Error('bad');return{name:S(j[0],80).trim(),serv:Math.min(99,N(j[1])),min:N(j[2]),ing:A(j[3],500),steps:A(j[4],5000),tags:A(j[5],30),note:S(j[6],20000),src:S(j[7],2000)}}
+let gotKey='',gotR=null;
+async function drawGot(h){if(gotKey===h)return;gotKey=h;gotR=null;$('got').innerHTML='<p>正在打开分享的食谱…</p>';let x;try{x=await readLink(h)}catch{}
+ if(gotKey!==h)return;if(!x){$('got').innerHTML='<h2>这个链接打不开</h2><p style="margin:12px 0">可能没有复制完整。请让对方重新发一次，再把整段文字粘贴进来。</p><button data-g="no">回到我的食谱</button>';return}
+ gotR=x;const web=!window.App&&!alone;
+ $('got').innerHTML=`<p class="soft">别人分享给你的食谱</p><h2>${esc(x.name)}</h2><p class="soft" style="margin-top:8px">${[x.serv&&x.serv+' 人份',x.min&&x.min+' 分钟',...x.tags.map(esc)].filter(Boolean).join('，')}</p>
+ <div class="row"><button class="go" data-g="save">存进我的食谱</button><button data-g="no">不用了</button></div>${all.some(r=>r.name===x.name)?'<p class="soft" style="margin-top:8px">你已经有一道同名的食谱，存下后会是两道。</p>':''}
+ ${web?'<div class="plan"><p>平时用桌面图标或安卓 App 的话，先别在这里存。复制链接，到那边点“添加食谱”，粘贴到最上面的框里。</p><div class="row"><button data-g="copy">复制链接</button></div></div>':''}
+ ${x.ing.length?`<h3>食材</h3><ul>${x.ing.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${x.steps.length?`<h3>步骤</h3><ol>${x.steps.map((t,i)=>`<li>${i+1}. ${esc(t)}</li>`).join('')}</ol>`:''}${x.note?`<h3>心得</h3><p class="pre">${esc(x.note)}</p>`:''}${x.src?`<p class="soft" style="margin-top:20px">来源：${esc(x.src)}</p>`:''}`}
+$('got').onclick=async e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;if(g==='no')return swap('');
+ if(g==='copy')try{await copyText(location.href);toast('链接已复制')}catch{toast('浏览器不允许复制')}
+ if(g==='save'&&gotR){b.disabled=true;const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(await write(()=>local.set(id,{...gotR,photo:'',fav:false,cooked:[],at:Date.now()}))){swap('#r-'+id);toast('已存进你的食谱')}else b.disabled=false}};
+// 分享图片
+const shotKey=r=>JSON.stringify([shared(r),r.photo]);
+async function showShare(r){const k=shotKey(r),show=()=>{const m=$('sh-img');if(m&&shareFor===r.id&&shot.key===k){m.src=shot.url;m.hidden=false;$('sh-wait').hidden=true}};if(shot.key===k&&shot.url)return show();
+ if(shot.url)URL.revokeObjectURL(shot.url);shot={key:k};$('sh-img').hidden=true;$('sh-wait').hidden=false;
+ try{const b=await paint(shared(r),r),b6=window.App?(await b64(b)).split(',')[1]:'';if(shot.key!==k)return;shot={key:k,url:URL.createObjectURL(b),b64:b6,file:new File([b],'recipe.jpg',{type:'image/jpeg'})};show()}
+ catch{if(shot.key===k){shot={};const w=$('sh-wait');if(w)w.textContent='图片没做成，可以先分享文字。'}}}
+async function paint(x,r){const Wd=1080,P=72,DF='"ZCOOL XiaoWei","Songti SC","Noto Serif CJK SC",serif',BF='-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+ try{await document.fonts.load('80px "ZCOOL XiaoWei"',x.name+'食材步骤心得')}catch{}
+ let im=null;if(blob(r.photo))try{im=new Image;im.src=blob(r.photo);await im.decode()}catch{im=null}
+ const c=document.createElement('canvas');let g=c.getContext('2d');
+ const wrap=(t,w)=>{const out=[];for(const para of String(t).split('\n')){let l='';for(let k of para.match(/[\w.,/:%-]+|\s|./gu)||['']){if(g.measureText(l+k).width<=w){l+=k;continue}if(l.trim()){out.push(l.trimEnd());l=''}if(g.measureText(k).width>w){for(const ch of k){if(g.measureText(l+ch).width>w){out.push(l);l=''}l+=ch}}else l=k.trimStart()}out.push(l)}return out};
+ const run=on=>{let y=0;const text=(t,px,font,col,X,w,lh)=>{g.font=`${px}px ${font}`;g.fillStyle=col;for(const l of wrap(t,w)){if(on)g.fillText(l,X,y+lh*.76);y+=lh}};
+  const H=im?810:430;if(on){if(im){const k=Math.max(Wd/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;g.save();g.beginPath();g.rect(0,0,Wd,H);g.clip();g.drawImage(im,(Wd-w)/2,(H-h)/2,w,h);g.restore()}else{g.fillStyle=COL[[...x.name].reduce((a,q)=>a+q.codePointAt(0),0)%COL.length];g.fillRect(0,0,Wd,H);g.fillStyle='#fff';g.font=`260px ${DF}`;g.textAlign='center';g.fillText([...x.name][0],Wd/2,H/2+92);g.textAlign='left'}}
+  y=H+52;text(x.name,92,DF,'#2b1410',P,Wd-2*P,112);const m=[x.serv&&x.serv+' 人份',x.min&&x.min+' 分钟'].filter(Boolean).join('，');if(m){y+=6;text(m,36,BF,'#74564e',P,Wd-2*P,54)}
+  if(x.ing.length){y+=36;const top=y;const body=()=>{y=top+40;text('食材',56,DF,'#b32a18',P+8,800,78);y+=6;for(const t of x.ing){text(t,40,BF,'#2b1410',P+8,Wd-2*P-16,62)}y+=34};const keep=on;on=false;body();const end=y;on=keep;if(on){g.fillStyle='#fdf1ec';g.fillRect(P-32,top,Wd-2*P+64,end-top)}body()}
+  if(x.steps.length){y+=44;text('步骤',56,DF,'#b32a18',P,800,78);x.steps.forEach((t,i)=>{y+=12;if(on){g.font=`60px ${DF}`;g.fillStyle='#b32a18';g.fillText(i+1,P,y+50)}text(t,40,BF,'#2b1410',P+84,Wd-2*P-84,62)})}
+  if(x.note){y+=44;text('心得',56,DF,'#b32a18',P,800,78);y+=6;text(x.note,40,BF,'#2b1410',P,Wd-2*P,62)}
+  y+=56;if(on){g.fillStyle='#c8321f';g.fillRect(0,y,Wd,96);g.fillStyle='#fff';g.font=`44px ${DF}`;g.fillText('我的食谱',P,y+63)}y+=96;return y};
+ const h=Math.ceil(run(false)),k=Math.min(1,14000/h);c.width=Math.round(Wd*k);c.height=Math.round(h*k);g=c.getContext('2d');g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,Wd,h);run(true);
+ return new Promise((a,z)=>c.toBlob(b=>b?a(b):z(Error('blob')),'image/jpeg',.9))}
 let formFor=null;
-function openForm(r){if(formFor===location.hash)return;formFor=location.hash;$('err').textContent='';$('ft').textContent=r?'编辑食谱':'添加食谱';$('cancel').textContent='取消';
+function openForm(r){if(formFor===location.hash)return;formFor=location.hash;$('err').textContent='';$('ft').textContent=r?'编辑食谱':'添加食谱';$('paste').value='';$('pastel').hidden=!!r;$('cancel').textContent='取消';
  const d=draft?.for===location.hash?draft:store.get();dirty=d?.for===location.hash;
  const v=dirty?d.v:r?{name:r.name,serv:r.serv,min:r.min,ing:arr(r.ing).join('\n'),steps:arr(r.steps).join('\n'),tags:arr(r.tags).join(' '),note:r.note,src:r.src}:{serv:2};
  pic=dirty?d.pic:r?.photo||'';F.forEach(k=>$('f-'+k).value=v[k]??'');showPic();presets();if(dirty)toast('已恢复上次没保存的内容')}
 const cur=()=>all?.find(r=>r.id===location.hash.replace(/^#(r|edit)-/,''));
 let last;
-function route(){if(!all)return;let h=location.hash;const pk=h==='#week-pick';if(pk&&!target&&!$('picker').open)return swap('#week');if(pk)h='#week';const wv=h==='#week';
+function route(){if(!all)return;let h=location.hash;const pk=h==='#week-pick';if(pk&&!target&&!$('picker').open)return swap('#week');if(pk)h='#week';const wv=h==='#week',gv=h.startsWith('#s-');
  if(pk&&!$('picker').open){$('p-t').textContent=target.label;$('p-q').value='';drawPick();$('picker').showModal()}else if(!pk&&$('picker').open)$('picker').close();
  const f=h==='#new'||h.startsWith('#edit-'),r=cur();
  if(!f)formFor=null;
  const miss=(h.startsWith('#r-')||h.startsWith('#edit-'))&&!r;
- $('msg').hidden=true;$('form').hidden=!f||miss;$('one').hidden=!(h.startsWith('#r-')&&r);const sh=h==='#shop';$('shop').hidden=!sh;$('list').hidden=!$('form').hidden||!$('one').hidden||sh||wv;$('wk').hidden=!wv;if(!h.startsWith('#r-'))planFor='';
- $('add').hidden=f||sh||wv;$('nav').hidden=!$('form').hidden;const c=local.shop.filter(x=>!x.done).length;$('cnt').textContent=c;$('cnt').hidden=!c;
+ $('msg').hidden=true;$('form').hidden=!f||miss;$('one').hidden=!(h.startsWith('#r-')&&r);const sh=h==='#shop';$('shop').hidden=!sh;$('list').hidden=!$('form').hidden||!$('one').hidden||sh||wv||gv;$('wk').hidden=!wv;$('got').hidden=!gv;if(!gv)gotKey='';if(!h.startsWith('#r-'))planFor=shareFor='';
+ $('add').hidden=f||sh||wv||gv;$('nav').hidden=!$('form').hidden;const c=local.shop.filter(x=>!x.done).length;$('cnt').textContent=c;$('cnt').hidden=!c;
  for(const [i,on] of [['n-list',!sh&&!wv],['n-week',wv],['n-shop',sh]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
- if(!$('form').hidden){openForm(r);$('find').hidden=true}else if(!$('one').hidden){drawOne(r);$('find').hidden=true}else if(wv){drawWeek();$('find').hidden=true}else if(sh){drawShop();$('find').hidden=true}else drawList();
+ if(!$('form').hidden){openForm(r);$('find').hidden=true}else if(!$('one').hidden){drawOne(r);$('find').hidden=true}else if(gv){drawGot(h);$('find').hidden=true}else if(wv){drawWeek();$('find').hidden=true}else if(sh){drawShop();$('find').hidden=true}else drawList();
  if(last!==h){last=h;scrollTo(0,0)}}
 addEventListener('hashchange',route);
 
@@ -253,20 +300,28 @@ $('add').onclick=$('add2').onclick=()=>go('#new');
 $('q').oninput=$('sort').onchange=()=>all&&drawList();
 $('tags').onclick=e=>{const b=e.target.closest('button');if(b){tag=b.dataset.t;drawList()}};
 $('rand').onclick=()=>{const L=shown().length?shown():all;go('#r-'+L[Math.random()*L.length|0].id)};
-$('one').onchange=e=>{const T=ticks[cur().id];e.target.checked?T.add(e.target.id):T.delete(e.target.id)};
+$('one').onchange=e=>{if(e.target.id==='sh-note'){shareNote=e.target.checked;return showShare(cur())}if(e.target.type!=='checkbox')return;const T=ticks[cur().id];e.target.checked?T.add(e.target.id):T.delete(e.target.id)};
 $('one').onclick=async e=>{const b=e.target.closest('[data-a]'),r=cur();if(!b||!r)return;const a=b.dataset.a,D=db.doc('recipes/'+r.id);
  if(a==='less'||a==='more'){serv[r.id]=Math.max(1,(serv[r.id]||+r.serv)+(a==='more'?1:-1));drawOne(r);document.querySelector(`[data-a=${a}]`).focus()}
  if(a==='edit')go('#edit-'+r.id);
  if(a==='fav'){b.disabled=true;await write(()=>D.update({fav:!r.fav}));b.disabled=false}
  if(a==='cook'){b.disabled=true;const old=arr(r.cooked);if(await write(()=>D.update({cooked:[...old,Date.now()]}))){ticks[r.id]=new Set;route();toast('记下了，又做了一次',()=>write(()=>D.update({cooked:old})))}b.disabled=false}
- if(a==='plan'){planFor=planFor===r.id?'':r.id;drawOne(r)}
+ if(a==='plan'){shareFor='';planFor=planFor===r.id?'':r.id;drawOne(r)}
  if(a==='planok'){const S=$('pl-day'),M=$('pl-meal'),x=entry(S.value,+M.value,r),t=S.selectedOptions[0].text+M.selectedOptions[0].text;b.disabled=true;planFor='';if(await editPlan(P=>[...P,x]))toast(`已排到${t}`,()=>editPlan(P=>P.filter(y=>y.id!==x.id)));else planFor=r.id;drawOne(r)}
  if(a==='shop'){const k=+r.serv?(serv[r.id]||+r.serv)/r.serv:1,L=arr(r.ing).filter((x,i)=>!ticks[r.id]?.has('i'+i)).map(x=>scale(x,k));if(!L.length)return toast('食材都勾上了，没有要买的');
   const old=local.shop;b.disabled=true;if(await edit(s=>L.reduce((s,x)=>put(s,x,r.name),s)))toast(`已加入 ${L.length} 样食材`,()=>edit(()=>old));b.disabled=false}
- if(a==='copy'){const k=+r.serv?(serv[r.id]||+r.serv)/r.serv:1;try{await (window.App?t=>App.copy(t):t=>navigator.clipboard.writeText(t))([r.name+(+r.serv?`（${serv[r.id]||r.serv} 人份）`:''),'','食材',...arr(r.ing).map(x=>scale(x,k)),'','步骤',...arr(r.steps).map((x,i)=>i+1+'. '+x),...(r.note?['','心得',r.note]:[])].join('\n'));toast('食谱已复制')}catch{toast('浏览器不允许复制')}}
+ if(a==='share'){shareFor=shareFor===r.id?'':r.id;planFor='';drawOne(r)}
+ if(a==='shimg'){const f=shot.key===shotKey(r)&&shot.file;if(!f)return toast('图片还没做好，稍等一下');
+  if(window.App)App.shareImage(shot.b64);
+  else if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')toast('没能打开分享，请再点一次')}
+  else{const l=document.createElement('a');l.href=shot.url;l.download=f.name;l.click();toast('图片已下载，可以发给别人了')}}
+ if(a==='shtxt'||a==='copy'){const x=shared(r),t=words(x)+(a==='copy'?'':'\n\n打开链接，可以把这道菜存进自己的食谱本：\n'+await linkOf(x));
+  if(a==='shtxt'&&window.App)App.shareText(t);
+  else if(a==='shtxt'&&navigator.share)try{await navigator.share({text:t})}catch(e){if(e.name!=='AbortError')toast('没能打开分享，请再点一次')}
+  else try{await copyText(t);toast(a==='copy'?'食谱已复制':'文字和链接已复制，可以粘贴给别人')}catch{toast('浏览器不允许复制')}}
  if(a==='del'){b.disabled=true;const {id,...data}=r;if(await write(()=>D.delete())){swap('');toast(`已删除“${r.name}”`,()=>write(()=>D.set(data)),()=>{if(r.photo)assets?.delete(r.photo).catch(()=>{})})}else b.disabled=false}};
 
-$('form').oninput=e=>{if(e.target.id==='photo')return;keep();if(e.target.id==='f-tags')presets()};
+$('form').oninput=e=>{if(e.target.id==='photo')return;if(e.target.id==='paste'){const t=e.target.value,m=/#s-([zu][\w-]+)/.exec(t);$('err').textContent='';if(m){e.target.value='';swap('#s-'+m[1])}else if(t.trim())$('err').textContent='没找到分享链接，请把对方发来的整段文字都粘贴进来。';return}keep();if(e.target.id==='f-tags')presets()};
 $('presets').onclick=e=>{const t=e.target.closest('button')?.dataset.p;if(!t)return;const L=tagsOf($('f-tags').value);$('f-tags').value=(L.includes(t)?L.filter(x=>x!==t):[...L,t]).join(' ');keep();presets()};
 $('unpic').onclick=()=>{pic='';showPic();keep()};
 $('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;const at=location.hash;busy=true;$('save').disabled=true;$('pt').textContent='正在上传…';$('err').textContent='';
@@ -321,7 +376,7 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
 db={doc:q=>{const id=q.split('/')[1];return{set:v=>local.set(id,v),update:v=>local.update(id,v),delete:()=>local.del(id)}}};
 assets={upload:async b=>({id:await local.addPic(b)}),delete:id=>local.delPic(id)};
 bakText();
-$('ios').hidden=!!window.App||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches||!(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
+$('ios').hidden=!!window.App||alone||!(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
 local.open(rs=>{all=rs;if(!formFor||$('form').hidden)route()}).catch(()=>{$('add').disabled=true;$('msg').textContent='这个浏览器不允许保存数据，可能是开了无痕模式。请换普通窗口打开。'});
 if(!window.App&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
