@@ -28,7 +28,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-height:44px}
 textarea{resize:vertical;field-sizing:content;min-height:120px}
 a{color:var(--link)}
-#nav{display:flex;gap:20px;margin-top:10px}#nav a{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center;gap:6px;border-bottom:3px solid transparent}#nav a[aria-current]{border-color:var(--egg);font-weight:600}#nav b{background:var(--egg);color:#2b1410;border-radius:99px;font-size:14px;line-height:22px;min-width:22px;padding:0 6px;text-align:center}
+#nav{display:flex;gap:18px;margin-top:10px}#nav a{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center;gap:6px;border-bottom:3px solid transparent}#nav a[aria-current]{border-color:var(--egg);font-weight:600}#nav b{background:var(--egg);color:#2b1410;border-radius:99px;font-size:14px;line-height:22px;min-width:22px;padding:0 6px;text-align:center}
 #shop{max-width:760px}#shop li{display:flex;align-items:center;border-bottom:1px solid var(--line)}#shop li label{flex:1;border:0}#shop li button{border:0;background:none;color:var(--soft);font-size:22px;width:44px;padding:0;flex:none}#shop li small{display:block;font-size:14px;color:var(--soft)}
 #shopf{display:flex;max-width:none;gap:10px;margin-bottom:14px}#shopf button{flex:none}#shop h3{margin-top:28px}#shop .row{margin-top:18px}
 #days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-top:18px}
@@ -73,6 +73,12 @@ body.ck{overflow:hidden}#cook{position:fixed;inset:0 0 var(--tb,0px);z-index:2;b
 #ck-top{display:flex;align-items:center;gap:12px;padding:12px 0}#ck-top div{flex:1}#ck-top b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ck-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}#ck-bar i{display:block;height:100%;background:var(--egg)}
 #ck-main{flex:1;overflow-y:auto;padding:22px 0;cursor:pointer}#ck-main h2{margin-bottom:14px}#ck-main p{font-size:clamp(28px,7.4vw,46px);line-height:1.45}#ck-main li{font-size:clamp(21px,5.4vw,30px);padding:9px 0;border-bottom:1px solid var(--line)}#ck-main .row{margin-top:22px}#ck-main .row button{min-height:56px;font-size:19px}
 #ck-nav{display:grid;grid-template-columns:1fr 2fr;gap:12px}#ck-nav button{min-height:70px;font-size:21px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.chips button{border-radius:99px;padding:6px 15px}#fr{max-width:860px}#fr h3{margin:28px 0 4px}#fr form{display:flex;gap:10px;max-width:none}#fr form button{flex:none}
+.can{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}.can>div{flex:1}.can a{font:400 22px/1.3 var(--d);color:inherit;text-decoration:none;display:block}.can button{flex:none;padding:8px 12px;font-size:15px}.ck1{display:flex;gap:10px;align-items:center;margin-top:16px;cursor:pointer}.ck1 input{width:22px;height:22px;min-height:0;accent-color:#c8321f}
+#log{max-width:640px}#log label.f{display:grid;gap:6px;font-weight:600;margin-top:18px}#stars{display:flex;gap:4px;margin-top:18px}#stars button{border:0;background:none;padding:0;width:54px;min-height:54px;font-size:42px;line-height:1;color:var(--line)}#stars button[aria-pressed=true]{color:#e8a400;background:none}
+#l-prev{display:block;width:100%;max-height:360px;object-fit:cover;border-radius:10px;margin-bottom:10px}#log .row{margin-top:18px}
+.lg{border-top:1px solid var(--line);padding:14px 0;display:flex;gap:14px;align-items:flex-start}.lg>div{flex:1}.lg img{width:104px;height:78px;object-fit:cover;border-radius:8px;flex:none}.lg button{flex:none;padding:6px 12px;font-size:15px}.st{color:#b87900;letter-spacing:1px}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .st{color:var(--egg)}}
+.tset{padding-top:8px}.tset button{width:100%;font-size:14px}body.ed .tset{display:none}
 #remind{background:var(--egg);color:#2b1410;border-radius:12px;padding:14px 16px;margin-bottom:18px}#remind .row{margin-top:10px}#remind button{background:#fff;color:#2b1410;border-color:transparent}#remind button:first-child{background:#2b1410;color:#fff}
 body.ck #toast{inset:92px 16px auto}
 #paste{min-height:88px;max-height:240px}
@@ -87,8 +93,8 @@ body.ck #toast{inset:92px 16px auto}
 </style></head><body>
 <header>
  <div class="row"><h1 class="grow">我的食谱</h1><button id="add" class="go">添加食谱</button></div>
- <nav id="nav" hidden><a href="#" id="n-list">食谱</a><a href="#week" id="n-week">一周菜单</a><a href="#shop" id="n-shop">购物清单<b id="cnt" hidden></b></a></nav>
- <div class="row" id="find" hidden><input id="q" type="search" placeholder="搜菜名、食材或标签" aria-label="搜索食谱"><select id="sort" aria-label="排序"><option value="new">最近更新</option><option value="most">做得最多</option><option value="fast">用时最短</option></select><button id="rand" style="color:var(--ink)">今天吃什么</button></div>
+ <nav id="nav" hidden><a href="#" id="n-list">食谱</a><a href="#week" id="n-week">一周菜单</a><a href="#shop" id="n-shop">购物清单<b id="cnt" hidden></b></a><a href="#fridge" id="n-fr">冰箱</a></nav>
+ <div class="row" id="find" hidden><input id="q" type="search" placeholder="搜菜名、食材或标签" aria-label="搜索食谱"><select id="sort" aria-label="排序"><option value="new">最近更新</option><option value="most">做得最多</option><option value="star">评分最高</option><option value="fast">用时最短</option></select><button id="rand" style="color:var(--ink)">今天吃什么</button></div>
 </header>
 <main>
  <p id="msg" role="status">正在打开食谱本…</p>
@@ -112,12 +118,27 @@ body.ck #toast{inset:92px 16px auto}
   <div id="days"></div>
  </section>
  <dialog id="picker" aria-labelledby="p-t"><h3 id="p-t" tabindex="-1" autofocus style="margin:0"></h3><input id="p-q" maxlength="60" placeholder="搜食谱，或写别的，比如 外卖" aria-label="搜食谱或直接写" autocomplete="off"><div id="p-list"></div><button id="p-x">取消</button></dialog>
+ <section id="fr" hidden>
+  <form id="frf"><input id="fr-in" maxlength="100" placeholder="家里有什么，比如 鸡蛋 番茄" aria-label="家里有的食材" autocomplete="off" enterkeyhint="done"><button class="go">加入</button></form>
+  <h3>家里有</h3><p class="soft" id="fr-none">还没有选。在上面写，或点下面的食材。</p><div class="chips" id="fr-have"></div>
+  <div id="fr-sug"><h3>点一下加进来</h3><p class="soft">来自你的食谱，常用的排前面。</p><div class="chips" id="fr-all"></div></div>
+  <label class="ck1"><input type="checkbox" id="fr-st">盐、油、糖、酱油这类常用调料当作都有</label>
+  <div id="fr-res"></div>
+ </section>
+ <section id="log" hidden>
+  <p class="soft" id="l-day"></p><h2 id="l-name"></h2>
+  <div id="stars" role="group" aria-label="打分"></div>
+  <label class="f">这次做得怎么样<textarea id="l-text" maxlength="2000" placeholder="有点咸，下次少放半勺盐"></textarea></label>
+  <div style="margin-top:18px"><img id="l-prev" alt="成品照片" hidden><div class="row" style="margin:0"><label class="file"><span id="l-pt">加一张成品照</span><input id="l-photo" type="file" accept="image/*"></label><button id="l-unpic" hidden>移除照片</button></div></div>
+  <p id="l-err" role="alert" style="color:var(--link);margin-top:12px"></p>
+  <div class="row"><button id="l-save" class="go">保存</button><button id="l-skip">先不写</button><button id="l-del">删除这次记录</button></div>
+ </section>
  <section id="shop" hidden>
   <form id="shopf"><input id="s-in" maxlength="200" placeholder="要买什么，比如 牛奶 2 盒" aria-label="要买的东西" autocomplete="off" enterkeyhint="done"><button class="go">加入</button></form>
   <p id="s-none" class="soft">清单是空的。在上面直接写，或打开一道食谱，点“加入购物清单”。</p>
   <ul id="s-todo"></ul>
   <div id="s-had"><h3>已买到</h3><ul id="s-done"></ul></div>
-  <div class="row" id="s-act"><button id="s-copy">复制清单</button><button id="s-clr">清掉已买的</button><button id="s-all">全部清空</button></div>
+  <div class="row" id="s-act"><button id="s-copy">复制清单</button><button id="s-fr">买好的放进冰箱</button><button id="s-clr">清掉已买的</button><button id="s-all">全部清空</button></div>
  </section>
  <form id="form" hidden novalidate>
   <h2 id="ft">添加食谱</h2>
@@ -144,9 +165,10 @@ const local=(()=>{const urls={};let cb,d;const ch=self.BroadcastChannel?new Broa
  const tx=(s,f)=>new Promise((a,b)=>{const t=d.transaction(s,'readwrite');f(t.objectStore(s));t.oncomplete=()=>a();t.onerror=t.onabort=()=>b(t.error)});
  const all=s=>p(d.transaction(s).objectStore(s).getAll());
  const pics=async()=>{for(const x of await all('pics'))urls[x.id]??=URL.createObjectURL(x.blob)};
- const emit=async()=>{await pics();const G=await all('shop'),L=G.find(x=>x.id==='list'),P=G.find(x=>x.id==='plan');me.shop=L?.items||[];me.plan={people:P?.people||0,items:P?.items||[]};cb?.(await all('recipes'))};
+ const emit=async()=>{await pics();const G=await all('shop'),L=G.find(x=>x.id==='list'),P=G.find(x=>x.id==='plan');me.shop=L?.items||[];me.fridge=G.find(x=>x.id==='fridge')?.items||[];me.plan={people:P?.people||0,items:P?.items||[]};cb?.(await all('recipes'))};
  const say=async()=>{await emit();ch?.postMessage(1)};if(ch)ch.onmessage=()=>d&&emit();
- const me={urls,all,shop:[],plan:{people:0,items:[]},
+ const me={urls,all,shop:[],fridge:[],plan:{people:0,items:[]},
+  async setFridge(items){await tx('shop',s=>s.put({id:'fridge',items}));await say()},
   async setShop(items,plan){await tx('shop',s=>{s.put({id:'list',items});s.put({...plan,id:'plan'})});await say()},
   async open(f){const q=indexedDB.open('my-recipes',2);q.onupgradeneeded=()=>{for(const n of ['recipes','pics','shop'])if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n,{keyPath:'id'})};d=await p(q);d.onversionchange=()=>d.close();cb=f;await emit()},
   async set(id,v){await tx('recipes',s=>s.put({...v,id}));navigator.storage?.persist?.().catch(()=>{});await say()},
@@ -183,21 +205,21 @@ function drawList(){
  const ts=[...new Set(all.flatMap(r=>arr(r.tags)))];if(tag&&tag!=='*'&&!ts.includes(tag))tag='';
  $('tags').hidden=!n;$('tags').innerHTML=[['','全部'],['*','收藏'],...ts.map(t=>[t,t])].map(([v,l])=>`<button data-t="${esc(v)}" aria-pressed="${v===tag}">${esc(l)}</button>`).join('');
  drawRemind();const L=shown();$('none').hidden=!n||!!L.length;
- $('grid').innerHTML=L.map(r=>`<a class="card" href="#r-${esc(r.id)}">${face(r)}<b>${esc(r.name)}</b><span class="soft">${[r.min&&esc(r.min)+' 分钟',arr(r.cooked).length&&'做过 '+arr(r.cooked).length+' 次',r.fav&&'已收藏'].filter(Boolean).join('，')}</span></a>`).join('')}
+ $('grid').innerHTML=L.map(r=>`<a class="card" href="#r-${esc(r.id)}">${face(r)}<b>${esc(r.name)}</b><span class="soft">${[r.min&&esc(r.min)+' 分钟',arr(r.cooked).length&&'做过 '+arr(r.cooked).length+' 次',avg(r)&&+avg(r).toFixed(1)+' 星',r.fav&&'已收藏'].filter(Boolean).join('，')}</span></a>`).join('')}
 function shown(){const w=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),s=$('sort').value;
  return all.filter(r=>(!tag||(tag==='*'?r.fav:arr(r.tags).includes(tag)))&&w.every(x=>[r.name,...arr(r.ing),...arr(r.tags),r.note].join(' ').toLowerCase().includes(x)))
- .sort((a,b)=>(s==='most'?arr(b.cooked).length-arr(a.cooked).length:s==='fast'?(a.min||1e9)-(b.min||1e9):0)||(b.at||0)-(a.at||0))}
+ .sort((a,b)=>(s==='star'?avg(b)-avg(a):s==='most'?arr(b.cooked).length-arr(a.cooked).length:s==='fast'?(a.min||1e9)-(b.min||1e9):0)||(b.at||0)-(a.at||0))}
 
 function drawOne(r){const base=+r.serv||0,now=serv[r.id]||base,k=base?now/base:1,T=ticks[r.id]??=new Set,c=arr(r.cooked);
  const box=(key,h,x='')=>`<li${x?' class="t"':''}><label><input type="checkbox" id="${key}" ${T.has(key)?'checked':''}>${h}</label>${x}</li>`;
  $('one').innerHTML=`<a href="#">返回全部食谱</a><div class="top">${face(r)}<div><h2>${esc(r.name)}</h2>
  <p class="soft" style="margin-top:10px">${[r.min&&esc(r.min)+' 分钟',...arr(r.tags).map(esc)].filter(Boolean).join('，')}</p>
- <p style="margin-top:6px">${c.length?`做过 ${c.length} 次，上次是 ${day(c[c.length-1])}`:'还没做过'}</p>
+ <p style="margin-top:6px">${c.length?`做过 ${c.length} 次，上次是 ${day(Math.max(...c))}${avg(r)?`，平均 ${+avg(r).toFixed(1)} 星`:''}`:'还没做过'}</p>
  <div class="row">${arr(r.steps).length?'<button class="go" data-a="start">开始做</button>':''}<button data-a="cook">今天做了</button><button data-a="fav" aria-pressed="${!!r.fav}">${r.fav?'已收藏':'收藏'}</button><button data-a="edit">编辑</button><button data-a="plan" aria-expanded="${planFor===r.id}">排进菜单</button><button data-a="share" aria-expanded="${shareFor===r.id}">分享</button><button data-a="del">删除</button></div>${planFor===r.id?`<div class="row plan"><select id="pl-day" aria-label="哪天">${[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(i=>{const d=dayAt(i);return `<option value="${key(d)}">${i?'':'今天，'}${wd(d)} ${md(d)}</option>`}).join('')}</select><select id="pl-meal" aria-label="哪一餐">${MEAL.map((m,i)=>`<option value="${i}" ${i===2?'selected':''}>${m}</option>`).join('')}</select><button class="go" data-a="planok">排上</button></div>`:''}${shareFor===r.id?`<div class="share"><img id="sh-img" alt="分享图片预览" hidden><p class="soft" id="sh-wait">正在做图片…</p>${r.note?`<label class="row"><input type="checkbox" id="sh-note" ${shareNote?'checked':''}>带上心得</label>`:''}<div class="row"><button class="go" data-a="shimg">分享图片</button><button data-a="shtxt">分享文字和链接</button><button data-a="copy">复制文字</button></div><p class="soft">链接里不带照片。对方打开链接，就能把这道菜存进自己的食谱本。</p></div>`:''}</div></div>
  <div class="cols"><section class="ing"><h3>食材</h3>${base?`<div class="row serv"><button data-a="less" aria-label="减少一人份" ${now<2?'disabled':''}>−</button><b>${now} 人份</b><button data-a="more" aria-label="增加一人份">+</button></div>${k!==1?`<p class="soft">已从 ${base} 人份换算，没写数字的用量请自己调整。</p>`:''}`:''}
  <ul>${arr(r.ing).map((x,i)=>box('i'+i,`<span>${esc(scale(x,k))}</span>`)).join('')||'<li class="soft">还没写食材</li>'}</ul>${arr(r.ing).length?'<div class="row" style="margin-top:16px"><button data-a="shop">加入购物清单</button></div><p class="soft" style="margin-top:8px">家里已有的先勾上，就不会加进去。</p>':''}</section>
  <section><h3>步骤</h3><ol>${arr(r.steps).map((x,i)=>box('s'+i,`<i>${i+1}</i><span>${esc(x)}</span>`,timesIn(x).map(n=>`<button data-a="timer" data-s="${n}" data-l="第 ${i+1} 步">计时 ${dur(n)}</button>`).join('').replace(/^(.+)$/,'<div class="tb">$1</div>'))).join('')||'<li class="soft">还没写步骤</li>'}</ol><div class="row own"><label for="tm-min">自己设</label><input id="tm-min" type="number" inputmode="decimal" min="0.1" max="1440" step="any" placeholder="10"><span>分钟</span><button data-a="mytimer">开始计时</button></div>
- ${r.note?`<div class="note"><h3>心得</h3><p class="pre">${esc(r.note)}</p></div>`:''}${r.src?`<p class="note soft">来源：${/^https?:\/\//.test(r.src)?`<a href="${esc(r.src)}" target="_blank" rel="noopener">${esc(r.src)}</a>`:esc(r.src)}</p>`:''}</section></div>`;if(shareFor===r.id)showShare(r)}
+ ${r.note?`<div class="note"><h3>心得</h3><p class="pre">${esc(r.note)}</p></div>`:''}${r.src?`<p class="note soft">来源：${/^https?:\/\//.test(r.src)?`<a href="${esc(r.src)}" target="_blank" rel="noopener">${esc(r.src)}</a>`:esc(r.src)}</p>`:''}${logsHtml(r)}</section></div>`;if(shareFor===r.id)showShare(r)}
 
 const vals=()=>Object.fromEntries(F.map(k=>[k,$('f-'+k).value]));
 function showPic(){const u=blob(pic);$('prev').hidden=$('unpic').hidden=!u;if(u)$('prev').src=u;$('pt').textContent=u?'换一张照片':'选择照片';$('pick').hidden=!assets}
@@ -212,7 +234,7 @@ function put(L,text,from){const m=Q.exec(text),plain=!/[\d一二两三四五六�
 let line=Promise.resolve();const edit2=f=>line=line.then(()=>write(()=>local.setShop(...f(local.shop,local.plan)))),edit=f=>edit2((s,p)=>[f(s),p]),editPlan=f=>edit2((s,p)=>[s,{...p,items:f(p.items)}]);
 function drawShop(){const L=local.shop,T=L.filter(x=>!x.done),D=L.filter(x=>x.done),at=document.activeElement?.id;
  const row=x=>`<li><label><input type="checkbox" id="b-${esc(x.id)}" ${x.done?'checked':''}><span>${esc(x.text)}${arr(x.from).length?`<small>${esc(x.from.join('、'))}</small>`:''}</span></label><button data-x="${esc(x.id)}" aria-label="删掉 ${esc(x.text)}">×</button></li>`;
- $('s-todo').innerHTML=T.map(row).join('');$('s-done').innerHTML=D.map(row).join('');$('s-had').hidden=$('s-clr').hidden=!D.length;$('s-none').hidden=!!L.length;$('s-act').hidden=!L.length;$('s-copy').hidden=!T.length;if(at?.startsWith('b-'))$(at)?.focus()}
+ $('s-todo').innerHTML=T.map(row).join('');$('s-done').innerHTML=D.map(row).join('');$('s-had').hidden=$('s-clr').hidden=$('s-fr').hidden=!D.length;$('s-none').hidden=!!L.length;$('s-act').hidden=!L.length;$('s-copy').hidden=!T.length;if(at?.startsWith('b-'))$(at)?.focus()}
 const copyText=t=>window.App?App.copy(t):navigator.clipboard.writeText(t);
 $('shopf').onsubmit=async e=>{e.preventDefault();const t=$('s-in').value.trim();if(!t)return;$('toast').hidden=true;$('s-in').value='';if(!await edit(s=>t.split(/[,，、;；]+/).map(x=>x.trim()).filter(Boolean).reduce((s,x)=>put(s,x),s)))$('s-in').value=t};
 $('shop').onchange=e=>{if(e.target.type==='checkbox'){$('toast').hidden=true;const id=e.target.id.slice(2),done=e.target.checked;edit(s=>s.map(x=>x.id===id?{...x,done}:x))}};
@@ -308,7 +330,7 @@ function startTimer(r,label,sec){try{ac??=new(window.AudioContext||window.webkit
  let id=Date.now()%1e9;while(T.some(t=>t.id===id))id++;
  const t={id,rid:r.id,name:r.name,label,end:Date.now()+sec*1e3,left:0,st:'run'};T=[...T,t];alarmOn(t);saveT();toast(`开始计时 ${dur(sec)}`)}
 function drawT(){const B=$('tm'),run=T.some(t=>t.st==='run');B.hidden=!T.length;
- B.innerHTML=[...T].sort((a,b)=>(b.st==='done')-(a.st==='done')).map(t=>{const d=t.st==='done',b=(k,l,x='')=>`<button data-t="${t.id}" data-k="${k}"${x}>${l}</button>`;return `<div class="tr ${d?'done':''}"><div><a href="#r-${esc(t.rid)}">${esc(t.name)} ${esc(t.label)}</a><b id="t-${t.id}">${d?'时间到':clock(t.st==='run'?(t.end-Date.now())/1e3:t.left)}</b></div>${b('add','加 1 分')}${d?b('x','知道了'):b(t.st==='run'?'pause':'go',t.st==='run'?'暂停':'继续')+b('x','×',' aria-label="取消计时"')}</div>`}).join('')+(run&&!native()?`<p>${window.App?'没有通知权限，离开 App 后不会响。可以在手机设置里打开。':'要停在这个页面才会响，锁屏或切到别的 App 都不会响。'}</p>`:'');
+ B.innerHTML=[...T].sort((a,b)=>(b.st==='done')-(a.st==='done')).map(t=>{const d=t.st==='done',b=(k,l,x='')=>`<button data-t="${t.id}" data-k="${k}"${x}>${l}</button>`;return `<div class="tr ${d?'done':''}"><div><a href="#r-${esc(t.rid)}">${esc(t.name)} ${esc(t.label)}</a><b id="t-${t.id}">${d?'时间到':clock(t.st==='run'?(t.end-Date.now())/1e3:t.left)}</b></div>${b('add','加 1 分')}${d?b('x','知道了'):b(t.st==='run'?'pause':'go',t.st==='run'?'暂停':'继续')+b('x','×',' aria-label="取消计时"')}</div>`}).join('')+(run&&!native()?`<p>${window.App?'没有通知权限，离开 App 后不会响。可以在手机设置里打开。':'要停在这个页面才会响，锁屏或切到别的 App 都不会响。'}</p>`:'')+(run&&native()&&window.App.openSettings?'<div class="tset"><button data-k="set">锁屏没响过？打开设置，允许自启动和后台运行</button></div>':'');
  document.body.style.setProperty('--tb',(T.length?B.offsetHeight:0)+'px');
  clearInterval(tick);if(run)tick=setInterval(tickT,250);awake(needOn());if(!T.some(t=>t.st==='done'))hush()}
 function tickT(){let ring=false,ch=false;const now=Date.now();for(const t of T)if(t.st==='run'){if(t.end<=now){t.st='done';ch=true;if(now-t.end<6e4)ring=true}else{const e=$('t-'+t.id),c=clock((t.end-now)/1e3);if(e&&e.textContent!==c)e.textContent=c}}
@@ -317,7 +339,7 @@ async function awake(on){if(window.App){App.keepOn?.(on);return}try{if(on&&!lock
 function ringNow(){hush();let n=0;const go=()=>{if(n++>=30)return hush();try{navigator.vibrate?.([300,150,300])}catch{}try{if(!ac)return;ac.resume();for(const d of [0,.2,.4]){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=1046;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.18)}}catch{}};
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}go();beep=setInterval(go,1000)}
 function hush(){if(!beep)return;clearInterval(beep);beep=0;try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch{}}
-$('tm').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const t=T.find(t=>t.id===+b.dataset.t),k=b.dataset.k,now=Date.now();if(!t)return;alarmOff(t);
+$('tm').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='set')return App.openSettings();const t=T.find(t=>t.id===+b.dataset.t),k=b.dataset.k,now=Date.now();if(!t)return;alarmOff(t);
  if(k==='x')T=T.filter(x=>x!==t);
  if(k==='pause'){t.left=Math.max(1,(t.end-now)/1e3);t.st='pause'}
  if(k==='go'){t.end=now+t.left*1e3;t.st='run'}
@@ -329,10 +351,11 @@ addEventListener('storage',e=>{if(e.key==='timers'){readT();drawT()}});
 // 做菜模式：第 0 页是食材，中间每步一页，最后一页是完成
 let cooking=false,fromRec=false,pos={};try{pos=JSON.parse(localStorage.getItem('cookpos'))||{}}catch{}
 const savePos=()=>{try{localStorage.setItem('cookpos',JSON.stringify(pos))}catch{}},needOn=()=>cooking||T.some(t=>t.st==='run');
-async function didCook(r){const old=arr(r.cooked);if(!await write(()=>local.update(r.id,{cooked:[...old,Date.now()]})))return false;ticks[r.id]=new Set;route();toast('记下了，又做了一次',()=>write(()=>local.update(r.id,{cooked:old})));return true}
+async function didCook(r){const t=Date.now();if(!await write(()=>local.update(r.id,{cooked:[...arr(r.cooked),t]})))return 0;ticks[r.id]=new Set;return t}
+const lastSay=r=>{const x=[...arr(r.logs)].filter(x=>x.text).sort((a,b)=>b.t-a.t)[0];return x?`<h3 style="margin-top:28px">上次你说</h3><div class="pre">${esc(x.text)}</div>`:''};
 function drawCook(r){const S=arr(r.steps),n=S.length;if(pos.id!==r.id)pos={id:r.id,i:0};const i=pos.i=Math.min(Math.max(0,pos.i|0),n+1),b=+r.serv||0,now=serv[r.id]||b,k=b?now/b:1,key=r.id+i;
  $('ck-n').textContent=r.name;$('ck-c').textContent=i===0?'先备好食材':i>n?'全部做完':`第 ${i} 步，共 ${n} 步`;$('ck-bar').firstElementChild.style.width=Math.min(100,i/n*100)+'%';
- const M=$('ck-main');M.innerHTML=i===0?`<h2>食材${b?`，${now} 人份`:''}</h2><ul>${arr(r.ing).map(x=>`<li>${esc(scale(x,k))}</li>`).join('')||'<li>还没写食材</li>'}</ul>`:i>n?`<h2>做好了，趁热吃</h2>${r.note?`<h3 style="margin-top:24px">上次的心得</h3><div class="pre">${esc(r.note)}</div>`:''}<div class="row"><button class="go" data-c="did">今天做了</button></div>`
+ const M=$('ck-main');M.innerHTML=i===0?`<h2>食材${b?`，${now} 人份`:''}</h2><ul>${arr(r.ing).map(x=>`<li>${esc(scale(x,k))}</li>`).join('')||'<li>还没写食材</li>'}</ul>${lastSay(r)}`:i>n?`<h2>做好了，趁热吃</h2>${r.note?`<h3 style="margin-top:24px">上次的心得</h3><div class="pre">${esc(r.note)}</div>`:''}<div class="row"><button class="go" data-c="did">今天做了</button></div>`
   :`<p>${esc(S[i-1])}</p>${timesIn(S[i-1]).length?`<div class="row">${timesIn(S[i-1]).map(t=>`<button data-c="time" data-s="${t}">计时 ${dur(t)}</button>`).join('')}</div>`:''}`;
  if(M.dataset.k!==key){M.dataset.k=key;M.scrollTop=0}
  const [p,q]=$('ck-nav').children;p.disabled=i===0;q.textContent=i===0?'开始第 1 步':i>=n?(i>n?'退出':'做完了'):'下一步';q.dataset.c=i>n?'quit':'next'}
@@ -340,7 +363,7 @@ function step(d){const r=cur();if(!r)return;const n=arr(r.steps).length,i=pos.i;
 const quit=()=>{const r=cur();if(fromRec){fromRec=false;history.back()}else swap(r?'#r-'+r.id:'')};
 $('cook').onclick=async e=>{const b=e.target.closest('button'),r=cur();if(!r)return;if(!b){if(e.target.closest('#ck-main')&&pos.i<=arr(r.steps).length&&!String(getSelection()))step(1);return}
  const c=b.dataset.c;if(c==='next')step(1);if(c==='prev')step(-1);if(c==='quit')quit();if(c==='time')startTimer(r,`第 ${pos.i} 步`,+b.dataset.s);
- if(c==='did'){b.disabled=true;if(await didCook(r)){pos={};savePos();quit()}else b.disabled=false}};
+ if(c==='did'){b.disabled=true;const t=await didCook(r);if(t){pos={};savePos();logBack=fromRec;fromRec=false;swap(`#log-${r.id}-${t}`);toast('记下了，又做了一次')}else b.disabled=false}};
 addEventListener('keydown',e=>{if(!cooking||e.target.closest?.('button'))return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();step(1)}if(e.key==='ArrowLeft')step(-1);if(e.key==='Escape')quit()});
 // 粘贴识别：只在本机按写法规则拆分，不联网
 function readText(raw){const D='[0-9一二两三四五六七八九十]',out={name:'',serv:'',min:'',ing:[],steps:[],tags:[],note:[],src:''};
@@ -385,26 +408,68 @@ $('parse').onclick=()=>{const o=readText($('paste').value);if(!o.ing.length&&!o.
  const no=[!o.name&&'菜名',!o.serv&&'几人份',!o.ing.length&&'食材',!o.steps.length&&'步骤'].filter(Boolean);toast('已填好，请核对一遍'+(no.length?`。没认出${no.join('、')}，请补上`:''),()=>{set(old);$('paste').value=raw;$('parse').hidden=false})};
 // 备份提醒
 const getN=k=>{try{return+localStorage.getItem(k)||0}catch{return 0}},setN=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},DAY=864e5;
-function drawRemind(){const b=getN('backup'),now=Date.now(),news=all.filter(r=>(r.at||0)>b||arr(r.cooked).some(t=>t>b)).length,due=all.length>=3&&news&&(b?now-b>14*DAY:true)&&now-getN('baksnooze')>7*DAY;
+function drawRemind(){const b=getN('backup'),now=Date.now(),news=all.filter(r=>(r.at||0)>b||(r.logAt||0)>b||arr(r.cooked).some(t=>t>b)).length,due=all.length>=3&&news&&(b?now-b>14*DAY:true)&&now-getN('baksnooze')>7*DAY;
  $('remind').hidden=!due||!$('ios').hidden;if(due)$('rm-t').textContent=b?`已经 ${Math.floor((now-b)/DAY)} 天没备份了，这期间有 ${news} 道食谱有变化。`:`你已经记了 ${all.length} 道食谱，还没备份过。手机丢了或卸载后就找不回来了。`}
 $('rm-go').onclick=()=>$('exp').click();$('rm-no').onclick=()=>{setN('baksnooze',Date.now());drawRemind();toast('好，7 天后再提醒')};
 const expText=t=>{$('exp').textContent=t;$('rm-go').textContent=t==='备份食谱'?'现在备份':t};
+async function shrink(f){const im=new Image,u=URL.createObjectURL(f);im.src=u;try{await im.decode()}finally{URL.revokeObjectURL(u)}
+ const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+ return new Promise((a,z)=>c.toBlob(b=>b?a(b):z(Error('blob')),'image/jpeg',.85))}
+// 冰箱：按食材名称比对，常见的不同叫法算同一种
+const SAME=[['番茄','西红柿','蕃茄'],['土豆','马铃薯','洋芋'],['鸡蛋','蛋'],['香菜','芫荽'],['包菜','卷心菜','圆白菜','高丽菜','莲花白'],['红薯','地瓜','番薯'],['葱','小葱','香葱','大葱','葱花','葱段','青葱'],['蒜','大蒜','蒜瓣','蒜末','蒜头'],['姜','生姜','姜片','姜丝','老姜'],['淀粉','玉米淀粉','生粉','土豆淀粉'],['花椰菜','菜花','花菜'],['西兰花','西蓝花'],['茄子','长茄子'],['黄瓜','青瓜'],['青椒','柿子椒','菜椒'],['猪肉馅','肉馅','猪肉末','肉末']],
+ CAN=new Map(SAME.flatMap(g=>g.map(x=>[x,g[0]]))),canon=x=>CAN.get(x)||x,
+ STAPLE=/^(?:(?:食用|植物|花生|菜籽|玉米|葵花籽|橄榄|色拉|食|热)?油|(?:食|海|细)?盐|(?:白|砂|白砂|细砂|冰)?糖|生抽|老抽|酱油|蚝油|(?:香|陈|米|白)?醋|料酒|香油|芝麻油|淀粉|(?:白|黑)?胡椒粉?|鸡精|味精|(?:清|温|热|开|冷|凉)?水)$/;
+const ingName=l=>{const x=String(l).replace(/[（(][^）)]*[）)]?/g,' ').trim().replace(/^[0-9./~～–-]+\s*(?:个|只|根|颗|克|g|勺|片|块|瓣|把|斤|两|毫升|ml)?\s*(?=\D)/i,'').replace(/\s*[:：]\s*/,' ').trim();
+ return x.split(/\s+/)[0].replace(/(?:约|大约)?[0-9].*$/,'').replace(/(?:适量|少许|少量|若干|一点|一些)$/,'').replace(/[一二两三四五六七八九十半几]+(?:个|只|根|颗|勺|大勺|小勺|片|块|瓣|把|小把|斤|两|碗|杯|盒|袋|条|棵|朵)$/,'').replace(/^[^\p{L}]+|[^\p{L}]+$/gu,'').slice(0,12)};
+const sameIng=(a,b)=>{a=canon(a);b=canon(b);return a===b||(Math.min(a.length,b.length)>1&&(a.endsWith(b)||b.endsWith(a)))};
+const useSt=()=>{try{return localStorage.getItem('nostaple')!=='1'}catch{return true}},hasIng=n=>!n||(useSt()&&STAPLE.test(n))||local.fridge.some(h=>sameIng(h,n));
+const editFridge=f=>line=line.then(()=>write(()=>local.setFridge(f(local.fridge)))),addFr=(L,N)=>N.reduce((L,n)=>n&&!L.some(x=>canon(x)===canon(n))?[...L,n]:L,L);
+function drawFridge(){const H=local.fridge,cnt=new Map;for(const r of all)for(const c of new Set(arr(r.ing).map(ingName).filter(Boolean).map(canon)))cnt.set(c,(cnt.get(c)||0)+1);
+ $('fr-st').checked=useSt();$('fr-none').hidden=!!H.length;$('fr-have').innerHTML=H.map(n=>`<button data-h="${esc(n)}" aria-pressed="true" aria-label="拿掉 ${esc(n)}">${esc(n)} ×</button>`).join('');
+ const G=[...cnt].filter(([n])=>!H.some(h=>canon(h)===n)&&!(useSt()&&STAPLE.test(n))).sort((a,b)=>b[1]-a[1]).slice(0,40);$('fr-sug').hidden=!G.length;$('fr-all').innerHTML=G.map(([n])=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join('');
+ const R=all.filter(r=>arr(r.ing).length).map(r=>{const N=r.ing.map(l=>[l,ingName(l)]),miss=N.filter(([,n])=>!hasIng(n)),got=N.some(([,n])=>n&&H.some(h=>sameIng(h,n)));return{r,miss,got}}).filter(x=>x.got||(!x.miss.length&&H.length)).sort((a,b)=>a.miss.length-b.miss.length||(b.r.at||0)-(a.r.at||0)).slice(0,60);
+ const sec=(t,L)=>L.length?`<h3>${t}</h3>`+L.map(({r,miss})=>`<div class="can"><div><a href="#r-${esc(r.id)}">${esc(r.name)}</a>${miss.length?`<span class="soft">还差 ${miss.length} 样：${esc(miss.slice(0,6).map(m=>m[1]).join('、'))}${miss.length>6?'等':''}</span>`:''}</div>${miss.length?`<button data-buy="${esc(r.id)}">去买</button>`:''}</div>`).join(''):'';
+ $('fr-res').innerHTML=sec('现在就能做',R.filter(x=>!x.miss.length))+sec('还差一两样',R.filter(x=>x.miss.length&&x.miss.length<3))+sec('差得多一些',R.filter(x=>x.miss.length>2))||(H.length?'<p class="soft" style="margin-top:24px">这些食材还没有对应的食谱。</p>':'')}
+$('frf').onsubmit=async e=>{e.preventDefault();const t=$('fr-in').value.trim();if(!t)return;$('fr-in').value='';if(!await editFridge(L=>addFr(L,t.split(/[\s,，、;；]+/).map(ingName))))$('fr-in').value=t};
+$('fr-st').onchange=e=>{try{localStorage.setItem('nostaple',e.target.checked?'0':'1')}catch{}drawFridge()};
+$('fr').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.n)editFridge(L=>addFr(L,[d.n]));if(d.h)editFridge(L=>L.filter(x=>x!==d.h));
+ if(d.buy){const r=all.find(r=>r.id===d.buy),L=arr(r?.ing).filter(l=>!hasIng(ingName(l))),old=local.shop;if(L.length&&await edit(s=>L.reduce((s,x)=>put(s,x,r.name),s)))toast(`已把缺的 ${L.length} 样加入购物清单`,()=>edit(()=>old))}};
+$('s-fr').onclick=async()=>{const D=local.shop.filter(x=>x.done),N=D.map(x=>ingName(x.text)).filter(Boolean),ids=D.map(x=>x.id),old=local.fridge;if(await editFridge(L=>addFr(L,N))&&await edit(s=>s.filter(x=>!ids.includes(x.id))))toast(`${D.length} 样已放进冰箱`,async()=>{await editFridge(()=>old);await edit(s=>[...D,...s])})};
+// 做菜记录：cooked 存每次的时间，logs 存同一时间的评分、文字和照片
+const logOf=(r,t)=>arr(r.logs).find(x=>x.t===t),starText=n=>'★'.repeat(n)+'☆'.repeat(5-n),avg=r=>{const L=arr(r.logs).filter(x=>x.star);return L.length?L.reduce((a,x)=>a+x.star,0)/L.length:0};
+const logT=()=>+(/^#log-.+-(\d+)$/.exec(location.hash)?.[1]||0);let logFor='',logBack=false,lg={},logBusy=false;
+const keepLog=()=>{lg.text=$('l-text').value;try{localStorage.setItem('logdraft',JSON.stringify({for:logFor,...lg}))}catch{}},endLog=()=>{try{localStorage.removeItem('logdraft')}catch{}const r=cur();logFor='';if(logBack){logBack=false;history.back()}else swap(r?'#r-'+r.id:'')};
+function paintLog(){$('stars').innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" aria-label="${n} 星" aria-pressed="${n<=lg.star}">★</button>`).join('');const u=blob(lg.photo);$('l-prev').hidden=$('l-unpic').hidden=!u;if(u)$('l-prev').src=u;$('l-pt').textContent=u?'换一张照片':'加一张成品照'}
+function drawLog(r){if(logFor===location.hash)return;logFor=location.hash;const t=logT(),x=logOf(r,t);let d=null;try{d=JSON.parse(localStorage.getItem('logdraft'))}catch{}if(d?.for!==logFor)d=null;
+ lg={star:d?.star??x?.star??0,text:d?.text??x?.text??'',photo:d?.photo??x?.photo??''};$('l-name').textContent=r.name;$('l-day').textContent=day(t);$('l-text').value=lg.text;$('l-err').textContent='';$('l-del').textContent='删除这次记录';$('l-skip').textContent=x?'取消':'先不写';paintLog()}
+const dropNew=r=>{const o=logOf(r,logT())?.photo||'';if(lg.photo&&lg.photo!==o)local.delPic(lg.photo).catch(()=>{})};
+$('stars').onclick=e=>{const n=+e.target.closest('button')?.dataset.n;if(!n)return;lg.star=lg.star===n?0:n;keepLog();paintLog();$('stars').children[n-1].focus()};
+$('l-text').oninput=keepLog;$('l-unpic').onclick=()=>{dropNew(cur());lg.photo='';keepLog();paintLog()};
+$('l-photo').onchange=async e=>{const f=e.target.files[0],h=logFor;e.target.value='';if(!f||logBusy)return;logBusy=true;$('l-save').disabled=true;$('l-pt').textContent='正在处理…';$('l-err').textContent='';
+ try{const id=await local.addPic(await shrink(f));if(logFor===h&&cur()){dropNew(cur());lg.photo=id;keepLog()}else local.delPic(id)}catch{$('l-err').textContent='这张照片没能加上，请换一张再试。'}logBusy=false;$('l-save').disabled=false;paintLog()};
+$('l-save').onclick=async()=>{const r=cur(),t=logT();if(!r||logBusy)return;const o=logOf(r,t)?.photo,x={t,star:lg.star,text:$('l-text').value.trim(),photo:lg.photo};$('l-save').disabled=true;
+ if(await write(()=>local.update(r.id,{logs:[...arr(r.logs).filter(y=>y.t!==t),...(x.star||x.text||x.photo?[x]:[])],logAt:Date.now()}))){if(o&&o!==x.photo)local.delPic(o).catch(()=>{});endLog();toast('做菜记录已保存')}$('l-save').disabled=false};
+$('l-skip').onclick=()=>{const r=cur();if(r)dropNew(r);endLog()};
+$('l-del').onclick=async()=>{const r=cur(),t=logT(),b=$('l-del');if(!r)return;if(b.textContent==='删除这次记录'){b.textContent='再点一次就删除';return}const o=logOf(r,t)?.photo;dropNew(r);logFor=location.hash;
+ leaving=true;const ok=await write(()=>local.update(r.id,{cooked:arr(r.cooked).filter(x=>x!==t),logs:arr(r.logs).filter(x=>x.t!==t),logAt:Date.now()}));leaving=false;if(ok){if(o)local.delPic(o).catch(()=>{});endLog();toast('已删除这次记录')}};
+let leaving=false;
+const logsHtml=r=>{const C=[...arr(r.cooked)].sort((a,b)=>b-a);return C.length?`<section class="note"><h3>做菜记录</h3>${C.slice(0,30).map(t=>{const x=logOf(r,t),u=blob(x?.photo);return `<div class="lg">${u?`<img src="${u}" alt="${day(t)}的成品" loading="lazy">`:''}<div><span class="soft">${day(t)}</span>${x?.star?`<div class="st" role="img" aria-label="${x.star} 星">${starText(x.star)}</div>`:''}${x?.text?`<div class="pre">${esc(x.text)}</div>`:''}</div><button data-a="log" data-t="${t}">${x?'编辑':'写一句'}</button></div>`}).join('')}${C.length>30?`<p class="soft">更早的 ${C.length-30} 次没有列出来。</p>`:''}</section>`:''};
 let formFor=null;
 function openForm(r){if(formFor===location.hash)return;formFor=location.hash;$('err').textContent='';$('ft').textContent=r?'编辑食谱':'添加食谱';$('paste').value='';$('parse').hidden=true;$('pastel').hidden=!!r;$('cancel').textContent='取消';
  const d=draft?.for===location.hash?draft:store.get();dirty=d?.for===location.hash;
  const v=dirty?d.v:r?{name:r.name,serv:r.serv,min:r.min,ing:arr(r.ing).join('\n'),steps:arr(r.steps).join('\n'),tags:arr(r.tags).join(' '),note:r.note,src:r.src}:{serv:2};
  pic=dirty?d.pic:r?.photo||'';F.forEach(k=>$('f-'+k).value=v[k]??'');showPic();presets();if(dirty)toast('已恢复上次没保存的内容')}
-const cur=()=>all?.find(r=>r.id===location.hash.replace(/^#(r|edit|c)-/,''));
+const cur=()=>all?.find(r=>r.id===location.hash.replace(/^#log-(.+)-\d+$/,'$1').replace(/^#(r|edit|c)-/,''));
 let last;
 function route(){if(!all)return;let h=location.hash;const pk=h==='#week-pick';if(pk&&!target&&!$('picker').open)return swap('#week');if(pk)h='#week';const wv=h==='#week',gv=h.startsWith('#s-');
  if(pk&&!$('picker').open){$('p-t').textContent=target.label;$('p-q').value='';drawPick();$('picker').showModal()}else if(!pk&&$('picker').open)$('picker').close();
  const f=h==='#new'||h.startsWith('#edit-'),r=cur();
  if(!f)formFor=null;
- const miss=(h.startsWith('#r-')||h.startsWith('#edit-')||h.startsWith('#c-'))&&!r,ck=h.startsWith('#c-')&&!!r;$('cook').hidden=!ck;document.body.classList.toggle('ck',ck);cooking=ck;
- $('msg').hidden=true;$('form').hidden=!f||miss;$('one').hidden=!(h.startsWith('#r-')&&r);const sh=h==='#shop';$('shop').hidden=!sh;$('list').hidden=!$('form').hidden||!$('one').hidden||sh||wv||gv||ck;$('wk').hidden=!wv;$('got').hidden=!gv;if(!gv)gotKey='';if(!h.startsWith('#r-'))planFor=shareFor='';
- document.body.classList.toggle('ed',!$('form').hidden);$('add').hidden=f||sh||wv||gv;$('nav').hidden=!$('form').hidden;const c=local.shop.filter(x=>!x.done).length;$('cnt').textContent=c;$('cnt').hidden=!c;
- for(const [i,on] of [['n-list',!sh&&!wv],['n-week',wv],['n-shop',sh]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
- if(!$('form').hidden){openForm(r);$('find').hidden=true}else if(!$('one').hidden){drawOne(r);$('find').hidden=true}else if(ck){drawCook(r);$('find').hidden=true}else if(gv){drawGot(h);$('find').hidden=true}else if(wv){drawWeek();$('find').hidden=true}else if(sh){drawShop();$('find').hidden=true}else drawList();
+ const miss=(h.startsWith('#r-')||h.startsWith('#edit-')||h.startsWith('#c-'))&&!r,fv=h==='#fridge',lv=h.startsWith('#log-');if(lv&&!leaving&&!(r&&arr(r.cooked).includes(logT())))return swap(r?'#r-'+r.id:'');const ck=h.startsWith('#c-')&&!!r;$('cook').hidden=!ck;document.body.classList.toggle('ck',ck);cooking=ck;
+ $('msg').hidden=true;$('form').hidden=!f||miss;$('one').hidden=!(h.startsWith('#r-')&&r);const sh=h==='#shop';$('shop').hidden=!sh;$('list').hidden=!$('form').hidden||!$('one').hidden||sh||wv||gv||ck||fv||lv;$('fr').hidden=!fv;$('log').hidden=!lv;if(!lv)logFor='';$('wk').hidden=!wv;$('got').hidden=!gv;if(!gv)gotKey='';if(!h.startsWith('#r-'))planFor=shareFor='';
+ document.body.classList.toggle('ed',!$('form').hidden);$('add').hidden=f||sh||wv||gv||fv||lv;$('nav').hidden=!$('form').hidden||lv;const c=local.shop.filter(x=>!x.done).length;$('cnt').textContent=c;$('cnt').hidden=!c;
+ for(const [i,on] of [['n-list',!sh&&!wv&&!fv],['n-fr',fv],['n-week',wv],['n-shop',sh]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
+ if(!$('form').hidden){openForm(r);$('find').hidden=true}else if(!$('one').hidden){drawOne(r);$('find').hidden=true}else if(fv){drawFridge();$('find').hidden=true}else if(lv){drawLog(r);$('find').hidden=true}else if(ck){drawCook(r);$('find').hidden=true}else if(gv){drawGot(h);$('find').hidden=true}else if(wv){drawWeek();$('find').hidden=true}else if(sh){drawShop();$('find').hidden=true}else drawList();
  awake(needOn());
  if(last!==h){last=h;scrollTo(0,0)}}
 addEventListener('hashchange',route);
@@ -418,7 +483,8 @@ $('one').onclick=async e=>{const b=e.target.closest('[data-a]'),r=cur();if(!b||!
  if(a==='less'||a==='more'){serv[r.id]=Math.max(1,(serv[r.id]||+r.serv)+(a==='more'?1:-1));drawOne(r);document.querySelector(`[data-a=${a}]`).focus()}
  if(a==='edit')go('#edit-'+r.id);
  if(a==='fav'){b.disabled=true;await write(()=>D.update({fav:!r.fav}));b.disabled=false}
- if(a==='cook'){b.disabled=true;await didCook(r);b.disabled=false}
+ if(a==='cook'){b.disabled=true;const t=await didCook(r);b.disabled=false;if(t){logBack=true;go(`#log-${r.id}-${t}`)}}
+ if(a==='log'){logBack=true;go(`#log-${r.id}-${b.dataset.t}`)}
  if(a==='start'){pos={id:r.id,i:0};savePos();fromRec=true;go('#c-'+r.id)}
  if(a==='plan'){shareFor='';planFor=planFor===r.id?'':r.id;drawOne(r)}
  if(a==='planok'){const S=$('pl-day'),M=$('pl-meal'),x=entry(S.value,+M.value,r),t=S.selectedOptions[0].text+M.selectedOptions[0].text;b.disabled=true;planFor='';if(await editPlan(P=>[...P,x]))toast(`已排到${t}`,()=>editPlan(P=>P.filter(y=>y.id!==x.id)));else planFor=r.id;drawOne(r)}
@@ -435,15 +501,13 @@ $('one').onclick=async e=>{const b=e.target.closest('[data-a]'),r=cur();if(!b||!
   if(a==='shtxt'&&window.App)App.shareText(t);
   else if(a==='shtxt'&&navigator.share)try{await navigator.share({text:t})}catch(e){if(e.name!=='AbortError')toast('没能打开分享，请再点一次')}
   else try{await copyText(t);toast(a==='copy'?'食谱已复制':'文字和链接已复制，可以粘贴给别人')}catch{toast('浏览器不允许复制')}}
- if(a==='del'){b.disabled=true;const {id,...data}=r;if(await write(()=>D.delete())){swap('');toast(`已删除“${r.name}”`,()=>write(()=>D.set(data)),()=>{if(r.photo)assets?.delete(r.photo).catch(()=>{})})}else b.disabled=false}};
+ if(a==='del'){b.disabled=true;const {id,...data}=r;if(await write(()=>D.delete())){swap('');toast(`已删除“${r.name}”`,()=>write(()=>D.set(data)),()=>{for(const p of [r.photo,...arr(r.logs).map(x=>x.photo)])if(p)local.delPic(p).catch(()=>{})})}else b.disabled=false}};
 
 $('form').oninput=e=>{if(e.target.id==='photo')return;if(e.target.id==='paste'){const t=e.target.value,m=/#s-([zu][\w-]+)/.exec(t);$('err').textContent='';if(m){e.target.value='';swap('#s-'+m[1])}$('parse').hidden=!!m||!t.trim();return}keep();if(e.target.id==='f-tags')presets()};
 $('presets').onclick=e=>{const t=e.target.closest('button')?.dataset.p;if(!t)return;const L=tagsOf($('f-tags').value);$('f-tags').value=(L.includes(t)?L.filter(x=>x!==t):[...L,t]).join(' ');keep();presets()};
 $('unpic').onclick=()=>{pic='';showPic();keep()};
 $('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;const at=location.hash;busy=true;$('save').disabled=true;$('pt').textContent='正在上传…';$('err').textContent='';
- try{const im=new Image,u=URL.createObjectURL(f);im.src=u;try{await im.decode()}finally{URL.revokeObjectURL(u)}
-  const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
-  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),{id}=await assets.upload(b,{type:'image/jpeg'});if(location.hash===at){pic=id;keep()}}
+ try{const b=await shrink(f),{id}=await assets.upload(b,{type:'image/jpeg'});if(location.hash===at){pic=id;keep()}}
  catch(x){$('err').textContent=x?.name==='QuotaExceededError'?'设备空间不够了，清理一些空间再试。':'这张照片没能上传，请换一张 JPG 或 PNG 再试。'}
  busy=false;$('save').disabled=false;showPic()};
 $('cancel').onclick=()=>{if(dirty&&$('cancel').textContent==='取消'){$('cancel').textContent='放弃没保存的内容';return}
@@ -467,8 +531,8 @@ const b64=b=>new Promise((a,x)=>{const f=new FileReader;f.onload=()=>a(f.result)
 let ready=null;
 $('exp').onclick=async()=>{const B=$('exp');if(ready){const f=ready;ready=null;expText('备份食谱');try{await navigator.share({files:[f]});try{localStorage.setItem('backup',Date.now())}catch{}bakText();toast('备份文件已生成，请存到安全的地方')}catch(e){if(e.name!=='AbortError')toast('没有备份成功，请再试一次')}return}
  B.disabled=true;try{
- const used=new Set(all.map(r=>r.photo)),pics={};for(const x of await local.all('pics'))if(used.has(x.id))pics[x.id]=await b64(x.blob);
- const n=new Date,name=`recipes-${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}.json`,f=new File([JSON.stringify({app:'my-recipes',v:1,recipes:all,pics,shop:local.shop,plan:local.plan})],name,{type:'application/json'});
+ const used=new Set(all.flatMap(r=>[r.photo,...arr(r.logs).map(x=>x.photo)])),pics={};for(const x of await local.all('pics'))if(used.has(x.id))pics[x.id]=await b64(x.blob);
+ const n=new Date,name=`recipes-${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}.json`,f=new File([JSON.stringify({app:'my-recipes',v:1,recipes:all,pics,shop:local.shop,plan:local.plan,fridge:local.fridge})],name,{type:'application/json'});
  const native=async()=>{const t=(await f.text()).replace(/[\ud800-\udfff]/g,c=>'\\u'+c.charCodeAt(0).toString(16));App.begin(name);for(let i=0;i<t.length;i+=5e5)App.append(t.slice(i,i+5e5));return new Promise(r=>{window.onSaved=r;App.finish()})};
  const save=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
  let ok=true;if(window.App){const x=await native();if(x==='error')throw 0;ok=x==='ok'}else if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')ok=false;else if(e.name==='NotAllowedError'){ok=false;ready=f;expText('备份好了，点这里保存')}else save()}else save();
@@ -479,14 +543,17 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  const fresh=!all.length;const S=(v,n)=>String(v??'').slice(0,n),A=v=>arr(v).map(x=>S(x,5000)),N=v=>Math.max(0,+v||0);let n=0;
  for(const r of j.recipes){if(!r||!/^[\w-]+$/.test(r.id)||!r.name)continue;const old=all.find(x=>x.id===r.id);
   const cooked=[...new Set([...arr(old?.cooked),...arr(r.cooked).map(Number).filter(Boolean)])].sort((a,b)=>a-b);
-  if(old&&(old.at||0)>=N(r.at)){if(cooked.length>arr(old.cooked).length){await local.update(r.id,{cooked});n++}continue}
-  let photo='';const m=/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(j.pics?.[r.photo]||'');
-  if(m)photo=await local.addPic(new Blob([Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))],{type:'image/'+m[1]}));
-  await local.set(r.id,{name:S(r.name,80),serv:N(r.serv),min:N(r.min),ing:A(r.ing),steps:A(r.steps),tags:A(r.tags),note:S(r.note,20000),src:S(r.src,2000),fav:!!r.fav,cooked,at:N(r.at),photo});n++;
+  const pic=async id=>{const m=/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(typeof id==='string'&&j.pics?.[id]||'');return m?local.addPic(new Blob([Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))],{type:'image/'+m[1]})):''};
+  const keepOld=old&&(old.at||0)>=N(r.at),oldL=arr(old?.logs),logs=[...oldL];let more=0;
+  for(const x of arr(r.logs)){const t=+x?.t;if(!Number.isInteger(t)||!cooked.includes(t)||logs.some(y=>y.t===t))continue;logs.push({t,star:Math.min(5,Math.round(N(x.star))),text:S(x.text,2000),photo:await pic(x.photo)});more++}
+  if(keepOld){if(more||cooked.length>arr(old.cooked).length){await local.update(r.id,{cooked,logs});n++}continue}
+  const photo=await pic(r.photo);
+  await local.set(r.id,{name:S(r.name,80),serv:N(r.serv),min:N(r.min),ing:A(r.ing),steps:A(r.steps),tags:A(r.tags),note:S(r.note,20000),src:S(r.src,2000),fav:!!r.fav,cooked,logs,at:N(r.at),photo});n++;
   if(old?.photo)await local.delPic(old.photo)}
  const G=arr(j.shop).filter(x=>x&&/^[\w-]+$/.test(x.id)&&x.text).map(x=>({id:x.id,text:S(x.text,200),from:A(x.from),done:!!x.done}));
  const P=arr(j.plan?.items).filter(x=>x&&/^[\w-]+$/.test(x.id)&&/^\d{4}-\d\d-\d\d$/.test(x.day)&&[0,1,2].includes(x.meal)&&x.text).map(x=>({id:x.id,day:x.day,meal:x.meal,rid:/^[\w-]+$/.test(x.rid||'')?x.rid:'',text:S(x.text,80),added:!!x.added}));
  await edit2((s,p)=>[s.length?s:G,p.items.length?p:{people:Math.min(12,Math.round(N(j.plan?.people))),items:P}]);
+ const Fr=arr(j.fridge).filter(x=>typeof x==='string').map(x=>x.slice(0,12)).slice(0,300);if(!local.fridge.length&&Fr.length)await editFridge(()=>Fr);
  if(fresh&&n){setN('backup',Date.now());bakText()}
  toast(n?`已恢复 ${n} 道食谱`:'备份里的食谱这里都有了')
  }catch{toast('没能恢复，请确认选的是食谱备份文件')}};
