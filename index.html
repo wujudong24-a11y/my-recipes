@@ -78,7 +78,7 @@ body.ck{overflow:hidden}#cook{position:fixed;inset:0 0 var(--tb,0px);z-index:2;b
 .sr{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0}.sr>span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr img{width:72px;height:54px;object-fit:cover;border-radius:8px;flex:none}.sr .file,.sr button{flex:none;padding:6px 12px;font-size:15px}
 #s-todo h3{font-size:21px;margin:22px 0 0;color:var(--link)}#shop li select{width:auto;flex:none;padding:6px 8px;font-size:15px}
 .kc{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}#got .kc{border-top:0;margin-top:6px}.kc summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}.kc summary span{font-weight:400;color:var(--link);font-size:15px}.kc[open] summary span{display:none}.kc div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:15px}.kc div b{font-weight:400;flex:none}.kc p{margin-top:8px}.two label.f{align-content:start}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.chips button{border-radius:99px;padding:6px 15px}#fr{max-width:860px}#fr h3{margin:28px 0 4px}#fr form{display:flex;gap:10px;max-width:none}#fr form button{flex:none}
+#home{background:none;border-color:#ffffff80;color:#fff;padding-inline:11px;font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.chips button{border-radius:99px;padding:6px 15px}#fr{max-width:860px}#fr h3{margin:28px 0 4px}#fr form{display:flex;gap:10px;max-width:none}#fr form button{flex:none}
 .can{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}.can>div{flex:1}.can a{font:400 22px/1.3 var(--d);color:inherit;text-decoration:none;display:block}.can button{flex:none;padding:8px 12px;font-size:15px}.ck1{display:flex;gap:10px;align-items:center;margin-top:16px;cursor:pointer}.ck1 input{width:22px;height:22px;min-height:0;accent-color:#c8321f}
 #log{max-width:640px}#log label.f{display:grid;gap:6px;font-weight:600;margin-top:18px}#stars{display:flex;gap:4px;margin-top:18px}#stars button{border:0;background:none;padding:0;width:54px;min-height:54px;font-size:42px;line-height:1;color:var(--line)}#stars button[aria-pressed=true]{color:#e8a400;background:none}
 #l-prev{display:block;width:100%;max-height:360px;object-fit:cover;border-radius:10px;margin-bottom:10px}#log .row{margin-top:18px}
@@ -97,9 +97,9 @@ body.ck #toast{inset:92px 16px auto}
 #err{color:var(--link)}
 </style></head><body>
 <header>
- <div class="row"><h1 class="grow">我的食谱</h1><button id="add" class="go">添加食谱</button></div>
+ <div class="row"><h1 class="grow">我的食谱</h1><button id="home" hidden>回桌面</button><button id="add" class="go">添加食谱</button></div>
  <nav id="nav" hidden><a href="#" id="n-list">食谱</a><a href="#week" id="n-week">一周菜单</a><a href="#shop" id="n-shop">购物清单<b id="cnt" hidden></b></a><a href="#fridge" id="n-fr">冰箱</a></nav>
- <div class="row" id="find" hidden><input id="q" type="search" placeholder="搜菜名、食材或标签" aria-label="搜索食谱"><select id="sort" aria-label="排序"><option value="new">最近更新</option><option value="most">做得最多</option><option value="star">评分最高</option><option value="fast">用时最短</option><option value="cheap">每人花费最少</option></select><button id="rand" style="color:var(--ink)">今天吃什么</button></div>
+ <div class="row" id="find" hidden><input id="q" type="search" placeholder="搜菜名、食材或标签" aria-label="搜索食谱"><select id="sort" aria-label="排序"><option value="new">最近更新</option><option value="most">做得最多</option><option value="star">评分最高</option><option value="fast">用时最短</option><option value="cheap">花费最少</option></select><button id="rand" style="color:var(--ink)">今天吃什么</button></div>
 </header>
 <main>
  <p id="msg" role="status">正在打开食谱本…</p>
@@ -656,6 +656,10 @@ function openForm(r){if(formFor===location.hash)return;formFor=location.hash;$('
  const ids=arr((dirty&&d.sp)||r?.spics);lost.clear();spT=$('f-steps').value.split('\n');sp=spT.map((t,i)=>cell(ids[i],bare(t)));$('spd').open=sp.some(c=>c.p);drawSp();if(dirty)toast('已恢复上次没保存的内容')}
 const cur=()=>all?.find(r=>r.id===location.hash.replace(/^#log-(.+)-\d+$/,'$1').replace(/^#(r|edit|c)-/,''));
 let last;
+// 安卓的返回键：首页直接回桌面，其他标签页先回首页，再里面的页面退一层；没地方可退就回首页
+$('home').hidden=!window.App?.exit;$('home').onclick=()=>App.exit();
+window.onBack=()=>{const from=location.hash;if(from.length<2)return'exit';if(['#week','#shop','#fridge'].includes(from)){swap('');return''}
+ let n=0;const back=()=>{let t;const f=()=>{clearTimeout(t);if(location.hash===from&&n++<5)back()};addEventListener('popstate',f,{once:true});t=setTimeout(()=>{removeEventListener('popstate',f);if(location.hash===from)swap('')},600);history.back()};back();return''};
 function route(){if(!all)return;let h=location.hash;const pk=h==='#week-pick';if(pk&&!target&&!$('picker').open)return swap('#week');if(pk)h='#week';const wv=h==='#week',bv=h.startsWith('#b-'),gv=bv||h.startsWith('#s-');
  if(pk&&!$('picker').open){$('p-t').textContent=target.label;$('p-q').value='';drawPick();$('picker').showModal()}else if(!pk&&$('picker').open)$('picker').close();
  const f=h==='#new'||h.startsWith('#edit-'),r=cur();
